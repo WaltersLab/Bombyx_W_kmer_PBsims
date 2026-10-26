@@ -1,0 +1,7 @@
+{
+  "name": "bombyx-w-kmer-pbsims-doc",
+  "private": true,
+  "description": "Builds doc/W_kmer_pipeline.docx from build_doc.js",
+  "scripts": { "build": "node build_doc.js" },
+  "dependencies": { "docx": "^9.0.0" }
+}

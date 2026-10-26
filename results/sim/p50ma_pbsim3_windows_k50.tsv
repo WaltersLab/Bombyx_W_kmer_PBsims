@@ -1,0 +1,4 @@
+set	reads	windows_covered	windows_total	pct_of_total	pct_of_reachable
+truth	9995	2245	2245	100.00	100.00
+u50	7977	2209	2245	98.40	98.40
+kmer	8997	2238	2245	99.69	99.69

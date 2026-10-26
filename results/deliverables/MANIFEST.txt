@@ -1,0 +1,40 @@
+MANIFEST
+generated 2026-10-22
+
+The six requested files are at the top level. Everything under
+supporting/ was not requested and is there because it is needed to
+check the six.
+
+Each file was copied from the path shown beneath it. Sources are left
+in place, so this set is a snapshot and later pipeline runs do not
+change it.
+
+p50ma_kmers_all.tsv            91M  1144328 k-mers     p50ma: every female-specific 31-mer, by sample
+                                    from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50ma_kmer_sample_matrix.tsv
+p50ma_kmers_W.tsv               9M  112484 k-mers      p50ma: the W subset, by sample
+                                    from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50ma_kmer_sample_matrix_W.tsv
+p50ma_W_reads.fasta           243M  15865 reads        p50ma: HiFi reads called W
+                                    from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50ma_W_reads.fasta
+p50T_kmers_all.tsv             91M  1144328 k-mers     p50T: every female-specific 31-mer, by sample
+                                    from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50T_kmer_sample_matrix.tsv
+p50T_kmers_W.tsv               75M  934620 k-mers      p50T: the W subset, by sample
+                                    from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50T_kmer_sample_matrix_W.tsv
+p50T_W_reads.fasta            249M  16271 reads        p50T: HiFi reads called W
+                                    from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50T_W_reads.fasta
+supporting/sex_calls.tsv        3K  32 k-mers          sex validation, every sample, all three measures
+                                    from /scratch/y344n359/Bombyx_W_kmer/Validation/sex_calls.tsv
+supporting/validated.tsv        1K  30 k-mers          the samples that passed validation
+                                    from /scratch/y344n359/Bombyx_W_kmer/Validation/validated.tsv
+supporting/mori_panel.csv     380B  17 k-mers          the mori Illumina panel, with validated sex
+                                    from /scratch/y344n359/Bombyx_W_kmer/Kmer/meta/mori_trait.csv
+supporting/mandarina_panel.csv    295B  13 k-mers          the mandarina Illumina panel, with validated sex
+                                    from /scratch/y344n359/Bombyx_W_kmer/Kmer/meta/mandarina_trait.csv
+supporting/read_ids/p50ma_W_reads.ids    272K  15865 ids          p50ma: called read names alone
+                                    from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50ma_W_reads.ids
+supporting/read_ids/p50T_W_reads.ids    307K  16271 ids          p50T: called read names alone
+                                    from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50T_W_reads.ids
+supporting/indexcov/             -  55 files           indexcov per-chromosome coverage plots
+
+PENDING
+
+  nothing: all six files and all supporting material are present

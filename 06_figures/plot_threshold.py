@@ -1,0 +1,390 @@
+#!/usr/bin/env python3
+"""Threshold calibration figures for the female-specific k-mer read caller.
+
+Two modes, because the real libraries and the simulation are calibrated against
+different things and the figures must not pretend otherwise.
+
+  --kind real   the only yardstick is agreement with an assembled W, which is
+                incomplete. Panels show reads retained and the marginal trade:
+                off-W reads removed for each on-W read lost at each step.
+
+  --kind sim    every read's origin is known, so recall and precision are
+                measured rather than inferred, and get a row of their own.
+
+Input is one sweep table per dataset. The schema is detected from the header:
+
+  real   min_kmers  called  on_W
+  sim    threshold  called  true_W  false_pos  [recall  precision  F1]
+
+Usage:
+  python3 plot_threshold.py --kind real \\
+      --sweep p50T=sweep_p50T.tsv --sweep p50ma=sweep_p50ma.tsv \\
+      --out fig_threshold_real
+
+  python3 plot_threshold.py --kind sim \\
+      --sweep "p50T pbsim3=sweep.tsv" ... --out fig_threshold_sim
+
+Writes <out>.png and <out>.pdf. Captions live in captions.md, not on the image.
+"""
+
+import argparse
+import csv
+import sys
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.ticker import FuncFormatter, LogLocator, NullFormatter
+
+BLUE, ORANGE, GREY = "#2a78d6", "#eb6834", "#8a8984"
+INK, INK2, RULE = "#0b0b0b", "#52514e", "#d9d8d4"
+SERIES = [BLUE, ORANGE, "#3f8f5c", "#8e5bb5"]
+
+CHOSEN = 50          # the threshold the figure is asked to justify
+
+
+REAL_COLS = ["min_kmers", "called", "on_W"]
+SIM_COLS = ["threshold", "called", "true_W", "false_pos"]
+
+
+def read_sweep(path, xmax=0.0):
+    """Return (thresholds, called, hit, miss, recall, precision, kind).
+
+    Accepts a table with a header, and also the headerless three-column
+    sweep.tsv that script 41 writes, so an existing sweep can be plotted
+    without rerunning it.
+    """
+    with open(path, newline="") as fh:
+        lines = [ln for ln in fh.read().splitlines() if ln.strip()]
+    if not lines:
+        sys.exit(f"{path}: empty")
+
+    first = lines[0].split("\t")
+    headerless = all(tok.strip().lstrip("-").isdigit() for tok in first)
+    if headerless:
+        names = REAL_COLS if len(first) == 3 else SIM_COLS[:len(first)]
+        if len(first) not in (3, 4, 7):
+            sys.exit(f"{path}: headerless file with {len(first)} columns, "
+                     f"expected 3 (real) or 4 (simulated)")
+        lines = ["\t".join(names)] + lines
+
+    rows = list(csv.DictReader(lines, delimiter="\t"))
+    if not rows:
+        sys.exit(f"{path}: no data rows")
+
+    head = set(rows[0])
+    if {"min_kmers", "called", "on_W"} <= head:
+        kind = "real"
+        thr = [int(r["min_kmers"]) for r in rows]
+        called = [int(r["called"]) for r in rows]
+        hit = [int(r["on_W"]) for r in rows]
+        miss = [c - h for c, h in zip(called, hit)]
+        rec = prec = None
+    elif {"threshold", "called", "true_W"} <= head:
+        kind = "sim"
+        thr = [int(r["threshold"]) for r in rows]
+        called = [int(r["called"]) for r in rows]
+        hit = [int(r["true_W"]) for r in rows]
+        if "false_pos" in head:
+            miss = [int(r["false_pos"]) for r in rows]
+        else:
+            miss = [c - h for c, h in zip(called, hit)]
+        nw = max(hit) if max(hit) else 1
+        rec = [float(r["recall"]) for r in rows] if "recall" in head \
+            else [h / nw for h in hit]
+        prec = [float(r["precision"]) for r in rows] if "precision" in head \
+            else [(h / c if c else 0.0) for c, h in zip(called, hit)]
+    else:
+        sys.exit(f"{path}: unrecognised header {sorted(head)}")
+
+    # A rung nothing cleared carries no information: it would put a zero on a
+    # log axis and make the agreement percentage 0/0, which reads as 0% rather
+    # than undefined. Dropped, and said out loud rather than silently.
+    keep = [i for i, c in enumerate(called) if c > 0]
+    if len(keep) < len(called):
+        dropped = [thr[i] for i in range(len(thr)) if i not in keep]
+        print(f"{path}: no reads called at {', '.join(map(str, dropped))}; "
+              f"those rungs are left off the figure", file=sys.stderr)
+        thr = [thr[i] for i in keep]; called = [called[i] for i in keep]
+        hit = [hit[i] for i in keep]; miss = [miss[i] for i in keep]
+        if rec: rec = [rec[i] for i in keep]
+        if prec: prec = [prec[i] for i in keep]
+
+    if xmax and max(thr) > xmax:
+        keep = [i for i, t in enumerate(thr) if t <= xmax]
+        print(f"{path}: drawing up to {int(xmax)}; rungs above it are in the "
+              f"table but not on the figure", file=sys.stderr)
+        thr = [thr[i] for i in keep]; called = [called[i] for i in keep]
+        hit = [hit[i] for i in keep]; miss = [miss[i] for i in keep]
+        if rec: rec = [rec[i] for i in keep]
+        if prec: prec = [prec[i] for i in keep]
+
+    order = sorted(range(len(thr)), key=lambda i: thr[i])
+    pick = lambda xs: [xs[i] for i in order] if xs else None
+    thr, called, hit, miss = pick(thr), pick(called), pick(hit), pick(miss)
+
+    # The sets are nested: a read clearing a higher threshold cleared every
+    # lower one, so all three counts must fall as the threshold rises. If one
+    # climbs, the table was not built by a single nested sweep, and the marginal
+    # trade below it would be meaningless. On a log axis a negative bar simply
+    # disappears, so this has to be caught here rather than drawn.
+    for name, series in (("called", called), ("on target", hit), ("off target", miss)):
+        for i in range(1, len(series)):
+            if series[i] > series[i - 1]:
+                sys.exit(
+                    f"{path}: {name} rises from {series[i-1]:,} to {series[i]:,} "
+                    f"between thresholds {thr[i-1]} and {thr[i]}. The sweep must "
+                    f"be nested, so this table is wrong or was assembled from "
+                    f"separate runs."
+                )
+
+    return thr, called, hit, miss, pick(rec), pick(prec), kind
+
+
+def trade(thr, hit, miss):
+    """Off-target removed per on-target lost, for each consecutive step."""
+    out = []
+    for i in range(1, len(thr)):
+        d_miss = miss[i - 1] - miss[i]
+        d_hit = hit[i - 1] - hit[i]
+        ratio = (d_miss / d_hit) if d_hit > 0 else None
+        out.append((f"{thr[i-1]}→{thr[i]}", d_miss, d_hit, ratio))
+    return out
+
+
+def thousands(v, _):
+    return f"{int(v):,}" if v >= 1 else f"{v:g}"
+
+
+def style(ax, title=None, xlabel=None, ylabel=None):
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    for side in ("left", "bottom"):
+        ax.spines[side].set_color(RULE)
+    ax.tick_params(colors=INK2, labelsize=8.5, length=3)
+    ax.grid(True, axis="y", color=RULE, lw=0.6, alpha=0.8)
+    ax.set_axisbelow(True)
+    if title:
+        ax.set_title(title, fontsize=10.5, color=INK, pad=7, loc="left")
+    if xlabel:
+        ax.set_xlabel(xlabel, fontsize=9, color=INK2)
+    if ylabel:
+        ax.set_ylabel(ylabel, fontsize=9, color=INK2)
+
+
+def panel_retention(ax, thr, called, hit, miss, colour, title, hit_label):
+    # A log axis cannot show zero, so a series reaching zero simply stops and
+    # reads as missing data, when for the off-target series it means none left,
+    # the best possible outcome. Zeros are drawn at a floor as hollow markers.
+    pos = [v for v in called + hit + miss if v > 0]
+    floor = max(min(pos) / 3.0, 0.3) if pos else 0.3
+
+    ax.plot(thr, called, "-o", color=colour, lw=1.8, ms=4, label="called")
+    ax.plot(thr, hit, "-s", color=colour, lw=1.4, ms=3.5, alpha=0.5,
+            label=hit_label)
+    ax.plot(thr, [v if v > 0 else floor for v in miss], "-^",
+            color=GREY, lw=1.4, ms=3.5, label="elsewhere")
+    zx = [t for t, v in zip(thr, miss) if v == 0]
+    if zx:
+        ax.plot(zx, [floor] * len(zx), "^", mfc="white", mec=GREY, mew=1.2,
+                ms=5.5, ls="none", label="none left, exactly zero")
+    ax.set_xscale("log")
+    ax.set_yscale("log")
+    # Decade ticks only. The default fills the gaps with 2x10^3, 6x10^3 and so
+    # on, which reads as noise on a panel this size.
+    ax.yaxis.set_major_locator(LogLocator(base=10.0))
+    ax.yaxis.set_minor_formatter(NullFormatter())
+    ax.yaxis.set_major_formatter(FuncFormatter(thousands))
+    ax.axvline(CHOSEN, color=INK, lw=1.0, ls=(0, (4, 3)), alpha=0.7)
+    # Inside the top of the panel. Above the axes it lands on the panel title,
+    # along the bottom on the legend, and at mid height it lands on the legend
+    # again once the panels are shrunk for a document. The top strip is clear
+    # in every case because the series all start below their own maximum.
+    ax.annotate(str(CHOSEN), xy=(CHOSEN, 0.97), xycoords=("data", "axes fraction"),
+                xytext=(4, 0), textcoords="offset points",
+                fontsize=8.5, color=INK, ha="left", va="top",
+                bbox=dict(boxstyle="square,pad=0.12", fc="white", ec="none"))
+    style(ax, title, "minimum matching 31-mers", "reads")
+    ax.legend(frameon=False, fontsize=8, loc="lower left",
+              bbox_to_anchor=(0.08, 0.0))
+
+
+def panel_trade(ax, steps, colour, title, ylabel):
+    labels = [s[0] for s in steps]
+    vals = [s[3] for s in steps]
+    xs = list(range(len(labels)))
+    # Only the step that lands on the chosen threshold is coloured. Colouring
+    # every bar above break-even picks out 150->200 and 200->300 on p50T, which
+    # clear the line on a few dozen reads and are not the argument.
+    cols = [colour if lab.endswith(f"→{CHOSEN}") else GREY for lab in labels]
+
+    # Three cases, and on a log axis two of them both render as no bar while
+    # meaning opposite things: None is an infinite ratio, a step that cost no
+    # true W read at all, and 0.0 is a step that removed nothing. Drawn
+    # explicitly rather than left as gaps a reader will take for missing data.
+    pos = [v for v in vals if v not in (None, 0.0)]
+    lo = min(min(pos) / 6.0, 0.5) if pos else 0.01
+    hi = max(max(pos) * 6.0, 2.0) if pos else 100.0
+    ax.set_yscale("log")
+    ax.set_ylim(lo, hi)
+
+    for x, v, c in zip(xs, vals, cols):
+        if v is None:                    # no true W read lost: ratio infinite
+            ax.bar(x, hi, bottom=lo, color=c, width=0.68, alpha=0.30)
+            ax.annotate("∞", xy=(x, hi), xytext=(0, -12),
+                        textcoords="offset points", fontsize=10, color=INK2,
+                        ha="center", va="top", clip_on=True)
+        elif v == 0.0:                   # removed nothing, at whatever cost
+            ax.plot([x - 0.34, x + 0.34], [lo * 1.3, lo * 1.3],
+                    color=c, lw=2.2, solid_capstyle="butt")
+            ax.annotate("0", xy=(x, lo * 1.3), xytext=(0, 3),
+                        textcoords="offset points", fontsize=7.5, color=INK2,
+                        ha="center", va="bottom", clip_on=True)
+        else:
+            ax.bar(x, v, color=c, width=0.68)
+
+    ax.axhline(1.0, color=INK, lw=1.0, ls=(0, (4, 3)), alpha=0.8)
+    # Inside the axes and clipped. At x=1.0 and unclipped it is drawn over the
+    # neighbouring panel, which is why that panel appeared to have two labels.
+    ax.annotate("break even", xy=(0.985, 1.0), xycoords=("axes fraction", "data"),
+                xytext=(0, 4), textcoords="offset points",
+                fontsize=8, color=INK2, ha="right", va="bottom", clip_on=True,
+                bbox=dict(boxstyle="square,pad=0.12", fc="white", ec="none"))
+    ax.set_xticks(list(xs))
+    ax.set_xticklabels(labels, rotation=45, ha="right", fontsize=8)
+    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
+    chosen = {i for i, lab in enumerate(labels) if lab.endswith(f"\u2192{CHOSEN}")}
+    for x, v in zip(xs, vals):
+        # Label the steps that matter: those that still pay for themselves, and
+        # the one that lands on the chosen threshold. Below break-even the bars
+        # crowd and the exact figure carries nothing the axis does not.
+        if v is None or v == 0.0 or (v < 1.0 and x not in chosen):
+            continue
+        # Rotated. Horizontally these collide as soon as the panels are shrunk
+        # for a document, and a clipped number is worse than none.
+        ax.annotate(f"{v:.3g}" if v < 100 else f"{v:.0f}",
+                    xy=(x, v), xytext=(0, 4), textcoords="offset points",
+                    fontsize=7.5, color=INK2, ha="center", va="bottom",
+                    rotation=90, rotation_mode="anchor",
+                    bbox=dict(boxstyle="square,pad=0.12", fc="white", ec="none"))
+    style(ax, title, "step", ylabel)
+    ax.grid(False, axis="x")
+
+
+def panel_accuracy(ax, thr, rec, prec, colour, title):
+    ax.plot(thr, [100 * v for v in rec], "-o", color=colour, lw=1.8, ms=4,
+            label="recall")
+    ax.plot(thr, [100 * v for v in prec], "-s", color=GREY, lw=1.6, ms=3.5,
+            label="precision")
+    ax.set_xscale("log")
+    ax.set_ylim(0, 102)
+    ax.axvline(CHOSEN, color=INK, lw=1.0, ls=(0, (4, 3)), alpha=0.7)
+    style(ax, title, "minimum matching 31-mers", "per cent")
+    ax.legend(frameon=False, fontsize=8, loc="lower left")
+
+
+def panel_agreement(ax, thr, called, hit, colour, title):
+    """The real-data counterpart of panel_accuracy.
+
+    Neither curve is recall or precision and neither is labelled as such. We do
+    not know which real reads came from the W, so there is no truth to measure
+    against: the only reference is an assembly known to be incomplete. What can
+    honestly be drawn is how far the called set agrees with that assembly, and
+    how much of the on-W set a threshold keeps relative to the bottom of the
+    ladder. Both are bounded by the assembly's incompleteness in a way the
+    simulated panel is not.
+    """
+    agree = [100 * h / c if c else 0.0 for c, h in zip(called, hit)]
+    base = hit[0] if hit and hit[0] else 1
+    keep = [100 * h / base for h in hit]
+    ax.plot(thr, keep, "-o", color=colour, lw=1.8, ms=4,
+            label=f"on-W reads kept, relative to {thr[0]}")
+    ax.plot(thr, agree, "-s", color=GREY, lw=1.6, ms=3.5,
+            label="called reads on the assembled W")
+    ax.set_xscale("log")
+    ax.set_ylim(0, 102)
+    ax.axvline(CHOSEN, color=INK, lw=1.0, ls=(0, (4, 3)), alpha=0.7)
+    style(ax, title, "minimum matching 31-mers", "per cent")
+    ax.legend(frameon=False, fontsize=7.5, loc="lower left")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--kind", choices=["real", "sim"], required=True)
+    ap.add_argument("--sweep", action="append", required=True,
+                    metavar="LABEL=PATH",
+                    help="repeat once per dataset, e.g. p50T=sweep_p50T.tsv")
+    ap.add_argument("--out", default="fig_threshold")
+    ap.add_argument("--panel", default="4.6x3.3", metavar="WxH",
+                    help="inches per panel. The default suits a screen. For a "
+                         "document use something smaller, e.g. 3.3x2.6: the "
+                         "font sizes are fixed in points, so a smaller figure "
+                         "scaled to the same page width has larger type.")
+    ap.add_argument("--xmax", type=float, default=1000.0,
+                    help="highest rung to draw; 0 for all. The long tail past "
+                         "1000 was swept to measure per-read density without "
+                         "hitting a ceiling, and it belongs in the tables. On "
+                         "the figure it adds a run of zeros and, worse, a last "
+                         "point computed from a couple of dozen reads that "
+                         "looks like a trend.")
+    args = ap.parse_args()
+
+    data = []
+    for spec in args.sweep:
+        if "=" not in spec:
+            sys.exit(f"--sweep needs LABEL=PATH, got {spec!r}")
+        label, path = spec.split("=", 1)
+        data.append((label.strip(), *read_sweep(path.strip(), args.xmax)))
+
+    kinds = {d[-1] for d in data}
+    if len(kinds) > 1:
+        sys.exit("do not mix real and simulated tables in one figure: "
+                 "the y axes mean different things")
+    if kinds != {args.kind}:
+        sys.exit(f"--kind {args.kind} but the tables look like {kinds.pop()}")
+
+    nrow = 3   # both kinds: the third row differs in what it can honestly show
+    ncol = len(data)
+    pw, ph = (float(v) for v in args.panel.lower().split("x"))
+    fig, axes = plt.subplots(nrow, ncol, figsize=(pw * ncol, ph * nrow),
+                             squeeze=False)
+    fig.patch.set_facecolor("white")
+
+    for j, (label, thr, called, hit, miss, rec, prec, _k) in enumerate(data):
+        colour = SERIES[j % len(SERIES)]
+        steps = trade(thr, hit, miss)
+
+        hit_label = "on the assembled W" if args.kind == "real" \
+            else "truly from the W"
+        panel_retention(axes[0][j], thr, called, hit, miss, colour, label,
+                        hit_label)
+        ylab = "off-W removed per on-W lost" if args.kind == "real" \
+            else "false positives removed per true W lost"
+        panel_trade(axes[1][j], steps, colour, "", ylab if j == 0 else "")
+        if args.kind == "sim":
+            panel_accuracy(axes[2][j], thr, rec, prec, colour, "")
+        else:
+            panel_agreement(axes[2][j], thr, called, hit, colour, "")
+
+    fig.suptitle("Choosing the k-mer threshold", fontsize=12.5, color=INK,
+                 x=0.012, ha="left", y=0.995)
+    fig.tight_layout(rect=(0, 0, 1, 0.97))
+
+    for ext in ("png", "pdf"):
+        path = f"{args.out}.{ext}"
+        fig.savefig(path, dpi=300 if ext == "png" else None,
+                    bbox_inches="tight", facecolor="white")
+        print("wrote", path)
+
+    # The numbers behind the bars, printed so the figure can be checked against
+    # the table rather than taken on trust.
+    for label, thr, called, hit, miss, rec, prec, _k in data:
+        print(f"\n{label}")
+        print(f"  {'step':>12}  {'off_removed':>12}  {'on_lost':>8}  {'ratio':>8}")
+        for name, d_miss, d_hit, ratio in trade(thr, hit, miss):
+            r = "inf" if ratio is None else f"{ratio:.2f}"
+            print(f"  {name:>12}  {d_miss:>12,}  {d_hit:>8,}  {r:>8}")
+
+
+if __name__ == "__main__":
+    main()
