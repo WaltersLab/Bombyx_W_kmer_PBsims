@@ -119,7 +119,7 @@ head2 "config  (sample panels)"
 for f in "${KMER_ROOT}"/config/*.csv "${KMER_ROOT}"/Kmer/meta/*.csv; do
     [[ -e "${f}" ]] && take "${f}" config/panels
 done
-for f in "${DELIVERABLES}"/supporting/*.csv "${DELIVERABLES}"/supporting/*.tsv; do
+for f in "${DELIVERABLES}"/supporting/*.csv; do   # .tsv would duplicate results/deliverables
     [[ -e "${f}" ]] && take "${f}" config/panels
 done
 
