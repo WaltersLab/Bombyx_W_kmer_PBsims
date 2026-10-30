@@ -1,6 +1,6 @@
 # Female-specific k-mers and W-linked PacBio reads
 
-2026-10-29
+2026-10-30
 
 These files identify PacBio HiFi reads from the W chromosome, using 31-mers
 present in female and absent from male Illumina resequencing. `MANIFEST.txt`
@@ -63,9 +63,10 @@ file that replaces it when this set was assembled:
 | p50ma_mandarina_W_reads.fasta | p50ma_mandarina_7M_f6_k70_W_reads.fasta | same reads and headers; the comment block that opened the old file is now in supporting/read_info/ |
 
 `panel_summary.tsv` summarises both Illumina panels and every library in them,
-as written by 16_panel_summary.sh on 2026-10-29. Among other things it gives
-the size of each panel's set, and the part of it each assembly places only on
-its W, under every female rule from 3 of 6 to 6 of 6.
+as written by 16_panel_summary.sh on 2026-10-30. It gives the size of each
+panel's set, and the part of it each assembly places only on its W, under every
+female rule from 3 of 6 to 6 of 6, and a row for each of the 9 FASTA files with
+recall and precision under each simulator and the real reads called.
 
 ## Results
 

@@ -1,5 +1,5 @@
 MANIFEST
-generated 2026-10-29
+generated 2026-10-30
 
 5 pairs of k-mer tables and 9 FASTA files of called reads at the
 top level; README.md says what each is. Figures are under figures/, and
@@ -158,6 +158,6 @@ supporting/mori_panel.csv                        380B  17 libraries     the B. m
                                                        from /scratch/y344n359/Bombyx_W_kmer/Kmer/meta/mori_trait.csv
 supporting/mandarina_panel.csv                   295B  13 libraries     the B. mandarina panel as used, with called sex
                                                        from /scratch/y344n359/Bombyx_W_kmer/Kmer/meta/mandarina_trait.csv
-panel_summary.tsv                                  6K  64 lines         both panels summarised, with per-library detail; written by 16_panel_summary.sh
+panel_summary.tsv                                  7K  77 lines         both panels summarised, with per-library detail; written by 16_panel_summary.sh
                                                        from /scratch/y344n359/Bombyx_W_kmer/Deliverables/panel_summary.tsv
 supporting/indexcov/                                -  55 files         indexcov coverage plots across each panel

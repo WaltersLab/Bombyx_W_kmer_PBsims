@@ -1,15 +1,15 @@
 # Illumina panels: summary and per-library detail
-# generated	2026-10-29T10:40:11-05:00
+# generated	2026-10-30T10:11:38-05:00
 #
 # Per-library k-mer counts are distinct 31-mers in that library at
 # >= 4 observations, the same minimum the criteria used, counted with
 # the histogram ceiling raised to 1000000 so high-copy repeats are included.
 #
-# The two panels use different female rules. The B. mori set delivered
-# requires a k-mer in at least 3 of 6 females; the B. mandarina set
-# delivered requires all 6. Compare like with like using the
-# female_specific_f3..f6 rows rather than the delivered row, and the
-# W_only_<assembly>_f3..f6 rows rather than the delivered_W_only ones.
+# Two B. mori sets are delivered, requiring a k-mer in at least 3 of 6
+# females (mori_f3) and in all 6 (mori_f6), and one B. mandarina set,
+# requiring all 6 (mandarina_7M_f6). The female_specific, W_only and
+# not_in rows give every number under every rule from 3 to 6, so the
+# panels can be compared like with like.
 #
 # W_only is the part of a set that an assembly places on its own W and
 # nowhere else in that assembly, so it is a lower bound on confirmation
@@ -37,9 +37,8 @@ female_specific_f3	1144328	36337241
 female_specific_f4	1130123	9642951
 female_specific_f5	1081030	2366300
 female_specific_f6	890218	532912
-delivered_rule	at least 3 of 6 females	all 6 females
-delivered_set	mori	mandarina_7M_f6
-delivered_set_kmers	1144328	532912
+delivered_rule	at least 3 of 6 females; all 6 of 6 females	all 6 of 6 females
+delivered_set	mori_f3; mori_f6	mandarina_7M_f6
 W_only_p50T_f3	934620	377637
 W_only_p50T_f4	927188	357556
 W_only_p50T_f5	892919	299206
@@ -48,15 +47,19 @@ W_only_p50ma_f3	112484	43662
 W_only_p50ma_f4	111910	39855
 W_only_p50ma_f5	109221	33977
 W_only_p50ma_f6	94555	26066
-delivered_W_only_p50T	934620	210860
-delivered_W_only_p50ma	112484	26066
-delivered_not_in_p50T_assembly	209263	260660
-delivered_not_in_p50ma_assembly	1028824	445453
+not_in_p50T_assembly_f3	209263	32033988
+not_in_p50T_assembly_f4	1130123	9642951
+not_in_p50T_assembly_f5	1081030	1691954
+not_in_p50T_assembly_f6	890218	260660
+not_in_p50ma_assembly_f3	1028824	32371393
+not_in_p50ma_assembly_f4	1130123	9642951
+not_in_p50ma_assembly_f5	1081030	1956953
+not_in_p50ma_assembly_f6	890218	445453
 #
 # ============================================================
 # PER LIBRARY
 # ============================================================
-species	accession	sex_annotated	sex_called	ratio_Z_auto	mean_depth	tax_id	scientific_name	distinct_31mers	note	SRA accession	Taxon	Sex:GenBank	Z ratio	Sex:Coverage	Median Depth
+species	accession	sex_annotated	sex_called	ratio_Z_auto	mean_depth	tax_id	scientific_name	distinct_31mers	note	SRA accession	Taxon	Sex:GenBank	Z ratio	Sex:Coverage	Mean Depth
 mori	DRR783202	F	F	0.6289	12.64	7091	Bombyx mori	338034632	ok	DRR783202	mori	Female	0.6289	Female	12.64
 mori	DRR783205	F	F	0.6445	13.31	7091	Bombyx mori	337603465	ok	DRR783205	mori	Female	0.6445	Female	13.31
 mori	DRR783207	F	F	0.6426	13.01	7091	Bombyx mori	336997657	ok	DRR783207	mori	Female	0.6426	Female	13.01
@@ -87,3 +90,23 @@ mandarina	SRR6111375	X	M	1.2165	33.29	7092	Bombyx mandarina	496451370	was_unknow
 mandarina	SRR6111376	X	M	1.1610	34.70	7092	Bombyx mandarina	526799606	was_unknown	SRR6111376	mandarina	Unknown	1.1610	Male	34.70
 mandarina	SRR6111381	X	M	1.1679	34.34	7092	Bombyx mandarina	431297116	was_unknown	SRR6111381	mandarina	Unknown	1.1679	Male	34.34
 mandarina	SRR6111383	X	M	1.1569	26.06	7092	Bombyx mandarina	462010807	was_unknown	SRR6111383	mandarina	Unknown	1.1569	Male	26.06
+#
+# ============================================================
+# RESULTS
+# ============================================================
+# One row per delivered FASTA of called HiFi reads. Recall and precision
+# are measured on reads simulated from the dataset's own assembly, against
+# the assembled W, at the same threshold. The real reads carry no record of
+# origin, so for them the table gives how many were called and how many of
+# those have their primary alignment on the assembled W, which is
+# agreement with an incomplete assembly rather than accuracy.
+dataset	set	female_rule	threshold	recall_pbsim3_pct	precision_pbsim3_pct	recall_badread_pct	precision_badread_pct	real_reads_called	real_reads_on_assembled_W	real_on_assembled_W_pct
+p50T	mori_f3	at least 3 of 6 females	50	99.4	97.8	99.6	99.3	16271	14238	87.5
+p50ma	mori_f3	at least 3 of 6 females	30	91.0	84.2	91.5	92.8	18736	15672	83.6
+p50ma	mori_f3	at least 3 of 6 females	50	85.0	94.4	85.9	96.2	15865	14657	92.4
+p50T	mori_f6	all 6 of 6 females	50	98.7	98.8	98.7	99.5	16138	14181	87.9
+p50ma	mori_f6	all 6 of 6 females	30	88.2	88.4	88.8	94.3	17456	15221	87.2
+p50ma	mori_f6	all 6 of 6 females	50	80.9	96.3	82.0	97.3	14774	13965	94.5
+p50ma	mandarina_7M_f6	all 6 of 6 females	30	30.0	21.2	30.1	20.1	44602	5147	11.5
+p50ma	mandarina_7M_f6	all 6 of 6 females	50	24.2	39.5	24.8	37.0	18003	4224	23.5
+p50ma	mandarina_7M_f6	all 6 of 6 females	70	21.0	53.8	21.6	50.1	10422	3670	35.2
