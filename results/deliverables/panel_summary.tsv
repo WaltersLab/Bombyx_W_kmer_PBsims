@@ -1,0 +1,89 @@
+# Illumina panels: summary and per-library detail
+# generated	2026-10-29T10:40:11-05:00
+#
+# Per-library k-mer counts are distinct 31-mers in that library at
+# >= 4 observations, the same minimum the criteria used, counted with
+# the histogram ceiling raised to 1000000 so high-copy repeats are included.
+#
+# The two panels use different female rules. The B. mori set delivered
+# requires a k-mer in at least 3 of 6 females; the B. mandarina set
+# delivered requires all 6. Compare like with like using the
+# female_specific_f3..f6 rows rather than the delivered row, and the
+# W_only_<assembly>_f3..f6 rows rather than the delivered_W_only ones.
+#
+# W_only is the part of a set that an assembly places on its own W and
+# nowhere else in that assembly, so it is a lower bound on confirmation
+# rather than a count of W k-mers: anything the assembly lacks is
+# invisible to it. The not_in_assembly rows give that remainder.
+#
+# ============================================================
+# SUMMARY
+# ============================================================
+metric	B_mori	B_mandarina
+libraries_used	17	13
+confirmed_females	6	6
+confirmed_males	11	7
+female_kmers_min	336494685	477831709
+female_kmers_median	337300561	502271474
+female_kmers_max	338034632	605105537
+female_kmers_spread_pct	0.5	26.6
+male_kmers_min	335003699	359390201
+male_kmers_median	336616679	431297116
+male_kmers_max	341222915	526799606
+male_kmers_spread_pct	1.9	46.6
+pool_in_3_or_more_females	337421406	425562801
+pool_in_all_females	311984217	112309132
+female_specific_f3	1144328	36337241
+female_specific_f4	1130123	9642951
+female_specific_f5	1081030	2366300
+female_specific_f6	890218	532912
+delivered_rule	at least 3 of 6 females	all 6 females
+delivered_set	mori	mandarina_7M_f6
+delivered_set_kmers	1144328	532912
+W_only_p50T_f3	934620	377637
+W_only_p50T_f4	927188	357556
+W_only_p50T_f5	892919	299206
+W_only_p50T_f6	748496	210860
+W_only_p50ma_f3	112484	43662
+W_only_p50ma_f4	111910	39855
+W_only_p50ma_f5	109221	33977
+W_only_p50ma_f6	94555	26066
+delivered_W_only_p50T	934620	210860
+delivered_W_only_p50ma	112484	26066
+delivered_not_in_p50T_assembly	209263	260660
+delivered_not_in_p50ma_assembly	1028824	445453
+#
+# ============================================================
+# PER LIBRARY
+# ============================================================
+species	accession	sex_annotated	sex_called	ratio_Z_auto	mean_depth	tax_id	scientific_name	distinct_31mers	note	SRA accession	Taxon	Sex:GenBank	Z ratio	Sex:Coverage	Median Depth
+mori	DRR783202	F	F	0.6289	12.64	7091	Bombyx mori	338034632	ok	DRR783202	mori	Female	0.6289	Female	12.64
+mori	DRR783205	F	F	0.6445	13.31	7091	Bombyx mori	337603465	ok	DRR783205	mori	Female	0.6445	Female	13.31
+mori	DRR783207	F	F	0.6426	13.01	7091	Bombyx mori	336997657	ok	DRR783207	mori	Female	0.6426	Female	13.01
+mori	DRR783210	F	F	0.6426	12.93	7091	Bombyx mori	336752776	ok	DRR783210	mori	Female	0.6426	Female	12.93
+mori	SRR10757945	F	F	0.6122	16.69	7091	Bombyx mori	337895495	ok	SRR10757945	mori	Female	0.6122	Female	16.69
+mori	SRR10757943	M	F	0.6060	15.33	7091	Bombyx mori	336494685	CONTRADICTS_ANNOTATION	SRR10757943	mori	Male	0.6060	Female	15.33
+mori	DRR783201	M	M	1.1879	13.20	7091	Bombyx mori	338020198	ok	DRR783201	mori	Male	1.1879	Male	13.20
+mori	DRR783203	M	M	1.1928	13.06	7091	Bombyx mori	337002635	ok	DRR783203	mori	Male	1.1928	Male	13.06
+mori	DRR783204	M	M	1.1873	13.16	7091	Bombyx mori	338435286	ok	DRR783204	mori	Male	1.1873	Male	13.16
+mori	DRR783206	M	M	1.2160	12.31	7091	Bombyx mori	336616679	ok	DRR783206	mori	Male	1.2160	Male	12.31
+mori	DRR783208	M	M	1.2158	13.11	7091	Bombyx mori	335771365	ok	DRR783208	mori	Male	1.2158	Male	13.11
+mori	DRR783209	M	M	1.2066	12.72	7091	Bombyx mori	335126227	ok	DRR783209	mori	Male	1.2066	Male	12.72
+mori	SRR10757938	M	M	1.1544	18.36	7091	Bombyx mori	338259465	ok	SRR10757938	mori	Male	1.1544	Male	18.36
+mori	SRR10757939	M	M	1.1548	23.35	7091	Bombyx mori	341222915	ok	SRR10757939	mori	Male	1.1548	Male	23.35
+mori	SRR10757940	M	M	1.1191	14.30	7091	Bombyx mori	335003699	ok	SRR10757940	mori	Male	1.1191	Male	14.30
+mori	SRR10757941	M	M	1.1129	16.08	7091	Bombyx mori	335319636	ok	SRR10757941	mori	Male	1.1129	Male	16.08
+mori	SRR10757942	M	M	1.1245	13.16	7091	Bombyx mori	335519185	ok	SRR10757942	mori	Male	1.1245	Male	13.16
+mandarina	SRR6111377	X	F	0.6224	32.76	7092	Bombyx mandarina	487003097	was_unknown	SRR6111377	mandarina	Unknown	0.6224	Female	32.76
+mandarina	SRR6111379	X	F	0.6271	32.00	7092	Bombyx mandarina	497125801	was_unknown	SRR6111379	mandarina	Unknown	0.6271	Female	32.00
+mandarina	SRR6111382	X	F	0.7864	19.67	7092	Bombyx mandarina	605105537	was_unknown	SRR6111382	mandarina	Unknown	0.7864	Female	19.67
+mandarina	SRR18079067	F	F	0.6266	29.27	7092	Bombyx mandarina	477831709	ok	SRR18079067	mandarina	Female	0.6266	Female	29.27
+mandarina	SRR18079108	F	F	0.6367	43.68	7092	Bombyx mandarina	559229068	ok	SRR18079108	mandarina	Female	0.6367	Female	43.68
+mandarina	SRR19146812	X	F	0.6233	16.93	7092	Bombyx mandarina	507417147	was_unknown	SRR19146812	mandarina	Unknown	0.6233	Female	16.93
+mandarina	DRR093001	M	M	1.0559	137.26	7092	Bombyx mandarina	385106279	ok	DRR093001	mandarina	Male	1.0559	Male	137.26
+mandarina	DRR059709	X	M	1.1412	63.29	7092	Bombyx mandarina	425847674	was_unknown	DRR059709	mandarina	Unknown	1.1412	Male	63.29
+mandarina	DRR059710	X	M	1.0581	71.95	7092	Bombyx mandarina	359390201	was_unknown	DRR059710	mandarina	Unknown	1.0581	Male	71.95
+mandarina	SRR6111375	X	M	1.2165	33.29	7092	Bombyx mandarina	496451370	was_unknown	SRR6111375	mandarina	Unknown	1.2165	Male	33.29
+mandarina	SRR6111376	X	M	1.1610	34.70	7092	Bombyx mandarina	526799606	was_unknown	SRR6111376	mandarina	Unknown	1.1610	Male	34.70
+mandarina	SRR6111381	X	M	1.1679	34.34	7092	Bombyx mandarina	431297116	was_unknown	SRR6111381	mandarina	Unknown	1.1679	Male	34.34
+mandarina	SRR6111383	X	M	1.1569	26.06	7092	Bombyx mandarina	462010807	was_unknown	SRR6111383	mandarina	Unknown	1.1569	Male	26.06

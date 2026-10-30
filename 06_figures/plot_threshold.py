@@ -19,10 +19,16 @@ Input is one sweep table per dataset. The schema is detected from the header:
 Usage:
   python3 plot_threshold.py --kind real \\
       --sweep p50T=sweep_p50T.tsv --sweep p50ma=sweep_p50ma.tsv \\
-      --out fig_threshold_real
+      --mark p50T=50 --mark p50ma=30,50 --out fig_threshold_real
 
   python3 plot_threshold.py --kind sim \\
       --sweep "p50T pbsim3=sweep.tsv" ... --out fig_threshold_sim
+
+Colour gives the dataset, blue for p50T and orange for p50ma, in every panel and
+every figure, so a reader moving between figures never has to relearn it. The
+delivered thresholds are marked with --mark, once per dataset; without it 50 is
+marked, which is what the first version of the write-up showed. --clean draws
+the same figure with the curves alone, for use beside the marked one.
 
 Writes <out>.png and <out>.pdf. Captions live in captions.md, not on the image.
 """
@@ -30,6 +36,7 @@ Writes <out>.png and <out>.pdf. Captions live in captions.md, not on the image.
 import argparse
 import csv
 import sys
+import textwrap
 
 import matplotlib
 matplotlib.use("Agg")
@@ -40,7 +47,39 @@ BLUE, ORANGE, GREY = "#2a78d6", "#eb6834", "#8a8984"
 INK, INK2, RULE = "#0b0b0b", "#52514e", "#d9d8d4"
 SERIES = [BLUE, ORANGE, "#3f8f5c", "#8e5bb5"]
 
-CHOSEN = 50          # the threshold the figure is asked to justify
+CHOSEN = 50          # marked when no --mark is given
+CLEAN = False        # --clean: curves only, no point markers, no threshold marks
+
+
+def fmt(marker):
+    """A line with point markers, or the bare line in a clean figure."""
+    return "-" if CLEAN else "-" + marker
+DATASET_COLOUR = {"p50T": BLUE, "p50ma": ORANGE}
+
+
+def colour_for(label, j):
+    """Blue for p50T and orange for p50ma, whatever order the panels come in.
+
+    The first version coloured panels by position, so in the simulated figure
+    p50T under pbsim3 came out orange, the colour p50ma has everywhere else.
+    """
+    head = label.split()[0]
+    return DATASET_COLOUR.get(head, SERIES[j % len(SERIES)])
+
+
+def mark_label(ax, marks):
+    """The thresholds, written inside the top of the panel beside their lines.
+
+    Alternate labels sit a line lower, because 50 and 70 are close on a log
+    axis and side by side they read as 5070.
+    """
+    for i, m in enumerate(sorted(marks)):
+        ax.axvline(m, color=INK, lw=1.0, ls=(0, (4, 3)), alpha=0.7)
+        ax.annotate(str(m), xy=(m, 0.97 if i % 2 == 0 else 0.86),
+                    xycoords=("data", "axes fraction"),
+                    xytext=(3, 0), textcoords="offset points",
+                    fontsize=8.5, color=INK, ha="left", va="top",
+                    bbox=dict(boxstyle="square,pad=0.12", fc="white", ec="none"))
 
 
 REAL_COLS = ["min_kmers", "called", "on_W"]
@@ -156,6 +195,15 @@ def thousands(v, _):
     return f"{int(v):,}" if v >= 1 else f"{v:g}"
 
 
+def legend(ax, fontsize):
+    """Where it covers least, without a frame so no curve is hidden behind it.
+
+    The write-up fixed every legend at the lower left, which is clear for the
+    mori sets and sits on the curves for the mandarina one.
+    """
+    ax.legend(fontsize=fontsize, loc="best", frameon=False)
+
+
 def style(ax, title=None, xlabel=None, ylabel=None):
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
@@ -172,17 +220,17 @@ def style(ax, title=None, xlabel=None, ylabel=None):
         ax.set_ylabel(ylabel, fontsize=9, color=INK2)
 
 
-def panel_retention(ax, thr, called, hit, miss, colour, title, hit_label):
+def panel_retention(ax, thr, called, hit, miss, colour, title, hit_label, marks):
     # A log axis cannot show zero, so a series reaching zero simply stops and
     # reads as missing data, when for the off-target series it means none left,
     # the best possible outcome. Zeros are drawn at a floor as hollow markers.
     pos = [v for v in called + hit + miss if v > 0]
     floor = max(min(pos) / 3.0, 0.3) if pos else 0.3
 
-    ax.plot(thr, called, "-o", color=colour, lw=1.8, ms=4, label="called")
-    ax.plot(thr, hit, "-s", color=colour, lw=1.4, ms=3.5, alpha=0.5,
+    ax.plot(thr, called, fmt("o"), color=colour, lw=1.8, ms=4, label="called")
+    ax.plot(thr, hit, fmt("s"), color=colour, lw=1.4, ms=3.5, alpha=0.5,
             label=hit_label)
-    ax.plot(thr, [v if v > 0 else floor for v in miss], "-^",
+    ax.plot(thr, [v if v > 0 else floor for v in miss], fmt("^"),
             color=GREY, lw=1.4, ms=3.5, label="elsewhere")
     zx = [t for t, v in zip(thr, miss) if v == 0]
     if zx:
@@ -195,28 +243,26 @@ def panel_retention(ax, thr, called, hit, miss, colour, title, hit_label):
     ax.yaxis.set_major_locator(LogLocator(base=10.0))
     ax.yaxis.set_minor_formatter(NullFormatter())
     ax.yaxis.set_major_formatter(FuncFormatter(thousands))
-    ax.axvline(CHOSEN, color=INK, lw=1.0, ls=(0, (4, 3)), alpha=0.7)
     # Inside the top of the panel. Above the axes it lands on the panel title,
     # along the bottom on the legend, and at mid height it lands on the legend
     # again once the panels are shrunk for a document. The top strip is clear
     # in every case because the series all start below their own maximum.
-    ax.annotate(str(CHOSEN), xy=(CHOSEN, 0.97), xycoords=("data", "axes fraction"),
-                xytext=(4, 0), textcoords="offset points",
-                fontsize=8.5, color=INK, ha="left", va="top",
-                bbox=dict(boxstyle="square,pad=0.12", fc="white", ec="none"))
+    mark_label(ax, marks)
     style(ax, title, "minimum matching 31-mers", "reads")
-    ax.legend(frameon=False, fontsize=8, loc="lower left",
-              bbox_to_anchor=(0.08, 0.0))
+    legend(ax, 8)
 
 
-def panel_trade(ax, steps, colour, title, ylabel):
+def panel_trade(ax, steps, colour, title, ylabel, marks):
     labels = [s[0] for s in steps]
     vals = [s[3] for s in steps]
     xs = list(range(len(labels)))
-    # Only the step that lands on the chosen threshold is coloured. Colouring
+    # Only the steps that land on a delivered threshold are coloured. Colouring
     # every bar above break-even picks out 150->200 and 200->300 on p50T, which
     # clear the line on a few dozen reads and are not the argument.
-    cols = [colour if lab.endswith(f"→{CHOSEN}") else GREY for lab in labels]
+    ends = {f"\u2192{m}" for m in marks}
+    cols = [colour if any(lab.endswith(e) for e in ends) else GREY for lab in labels]
+    if CLEAN:                  # no threshold is singled out, so none is coloured
+        cols = [colour] * len(labels)
 
     # Three cases, and on a log axis two of them both render as no bar while
     # meaning opposite things: None is an infinite ratio, a step that cost no
@@ -246,14 +292,18 @@ def panel_trade(ax, steps, colour, title, ylabel):
     ax.axhline(1.0, color=INK, lw=1.0, ls=(0, (4, 3)), alpha=0.8)
     # Inside the axes and clipped. At x=1.0 and unclipped it is drawn over the
     # neighbouring panel, which is why that panel appeared to have two labels.
-    ax.annotate("break even", xy=(0.985, 1.0), xycoords=("axes fraction", "data"),
-                xytext=(0, 4), textcoords="offset points",
-                fontsize=8, color=INK2, ha="right", va="bottom", clip_on=True,
-                bbox=dict(boxstyle="square,pad=0.12", fc="white", ec="none"))
+    # Just outside the right edge of the axes, on two lines, level with the
+    # line it names. Inside the axes it met either the value labels of the bars
+    # that clear break-even or the bars below it once the ladder had rungs
+    # every 10; on one line outside, it reached the neighbouring panel.
+    ax.annotate("break\neven", xy=(1.0, 1.0), xycoords=("axes fraction", "data"),
+                xytext=(3, 0), textcoords="offset points",
+                fontsize=7.5, color=INK2, ha="left", va="center",
+                linespacing=1.0, annotation_clip=False)
     ax.set_xticks(list(xs))
     ax.set_xticklabels(labels, rotation=45, ha="right", fontsize=8)
     ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
-    chosen = {i for i, lab in enumerate(labels) if lab.endswith(f"\u2192{CHOSEN}")}
+    chosen = {i for i, lab in enumerate(labels) if any(lab.endswith(e) for e in ends)}
     for x, v in zip(xs, vals):
         # Label the steps that matter: those that still pay for themselves, and
         # the one that lands on the chosen threshold. Below break-even the bars
@@ -261,29 +311,32 @@ def panel_trade(ax, steps, colour, title, ylabel):
         if v is None or v == 0.0 or (v < 1.0 and x not in chosen):
             continue
         # Rotated. Horizontally these collide as soon as the panels are shrunk
-        # for a document, and a clipped number is worse than none.
+        # for a document, and a clipped number is worse than none. With the
+        # text rotated, ha is along the text, so "left" starts it at the top of
+        # the bar; "center" had half of it, and its white box, over the bar.
         ax.annotate(f"{v:.3g}" if v < 100 else f"{v:.0f}",
-                    xy=(x, v), xytext=(0, 4), textcoords="offset points",
-                    fontsize=7.5, color=INK2, ha="center", va="bottom",
+                    xy=(x, v), xytext=(0, 3), textcoords="offset points",
+                    fontsize=7.5, color=INK2, ha="left", va="center",
                     rotation=90, rotation_mode="anchor",
                     bbox=dict(boxstyle="square,pad=0.12", fc="white", ec="none"))
     style(ax, title, "step", ylabel)
     ax.grid(False, axis="x")
 
 
-def panel_accuracy(ax, thr, rec, prec, colour, title):
-    ax.plot(thr, [100 * v for v in rec], "-o", color=colour, lw=1.8, ms=4,
+def panel_accuracy(ax, thr, rec, prec, colour, title, marks):
+    ax.plot(thr, [100 * v for v in rec], fmt("o"), color=colour, lw=1.8, ms=4,
             label="recall")
-    ax.plot(thr, [100 * v for v in prec], "-s", color=GREY, lw=1.6, ms=3.5,
+    ax.plot(thr, [100 * v for v in prec], fmt("s"), color=GREY, lw=1.6, ms=3.5,
             label="precision")
     ax.set_xscale("log")
     ax.set_ylim(0, 102)
-    ax.axvline(CHOSEN, color=INK, lw=1.0, ls=(0, (4, 3)), alpha=0.7)
+    for m in marks:
+        ax.axvline(m, color=INK, lw=1.0, ls=(0, (4, 3)), alpha=0.7)
     style(ax, title, "minimum matching 31-mers", "per cent")
-    ax.legend(frameon=False, fontsize=8, loc="lower left")
+    legend(ax, 8)
 
 
-def panel_agreement(ax, thr, called, hit, colour, title):
+def panel_agreement(ax, thr, called, hit, colour, title, marks):
     """The real-data counterpart of panel_accuracy.
 
     Neither curve is recall or precision and neither is labelled as such. We do
@@ -297,15 +350,16 @@ def panel_agreement(ax, thr, called, hit, colour, title):
     agree = [100 * h / c if c else 0.0 for c, h in zip(called, hit)]
     base = hit[0] if hit and hit[0] else 1
     keep = [100 * h / base for h in hit]
-    ax.plot(thr, keep, "-o", color=colour, lw=1.8, ms=4,
+    ax.plot(thr, keep, fmt("o"), color=colour, lw=1.8, ms=4,
             label=f"on-W reads kept, relative to {thr[0]}")
-    ax.plot(thr, agree, "-s", color=GREY, lw=1.6, ms=3.5,
+    ax.plot(thr, agree, fmt("s"), color=GREY, lw=1.6, ms=3.5,
             label="called reads on the assembled W")
     ax.set_xscale("log")
     ax.set_ylim(0, 102)
-    ax.axvline(CHOSEN, color=INK, lw=1.0, ls=(0, (4, 3)), alpha=0.7)
+    for m in marks:
+        ax.axvline(m, color=INK, lw=1.0, ls=(0, (4, 3)), alpha=0.7)
     style(ax, title, "minimum matching 31-mers", "per cent")
-    ax.legend(frameon=False, fontsize=7.5, loc="lower left")
+    legend(ax, 7.5)
 
 
 def main():
@@ -315,6 +369,17 @@ def main():
                     metavar="LABEL=PATH",
                     help="repeat once per dataset, e.g. p50T=sweep_p50T.tsv")
     ap.add_argument("--out", default="fig_threshold")
+    ap.add_argument("--mark", action="append", default=[], metavar="DATASET=T[,T]",
+                    help="delivered thresholds to mark, once per dataset, e.g. "
+                         "p50ma=30,50. Applies to every panel whose label starts "
+                         f"with that dataset. Without any, {CHOSEN} is marked.")
+    ap.add_argument("--clean", action="store_true",
+                    help="the curves alone: no point markers and no threshold "
+                         "lines, labels or highlighted bars. The hollow markers "
+                         "for exact zeros stay, because without them a zero on "
+                         "the log axis reads as a small count.")
+    ap.add_argument("--title", default="Choosing the k-mer threshold",
+                    help="the short title drawn on the figure")
     ap.add_argument("--panel", default="4.6x3.3", metavar="WxH",
                     help="inches per panel. The default suits a screen. For a "
                          "document use something smaller, e.g. 3.3x2.6: the "
@@ -328,6 +393,8 @@ def main():
                          "point computed from a couple of dozen reads that "
                          "looks like a trend.")
     args = ap.parse_args()
+    global CLEAN
+    CLEAN = args.clean
 
     data = []
     for spec in args.sweep:
@@ -335,6 +402,18 @@ def main():
             sys.exit(f"--sweep needs LABEL=PATH, got {spec!r}")
         label, path = spec.split("=", 1)
         data.append((label.strip(), *read_sweep(path.strip(), args.xmax)))
+
+    marks = {}
+    for spec in args.mark:
+        if "=" not in spec:
+            sys.exit(f"--mark needs DATASET=T[,T], got {spec!r}")
+        ds, ts = spec.split("=", 1)
+        marks[ds.strip()] = sorted(int(t) for t in ts.split(",") if t.strip())
+    for label, thr, *_ in data:
+        for m in marks.get(label.split()[0], []):
+            if m not in thr:
+                sys.exit(f"{label}: the sweep has no rung at the marked threshold {m}; "
+                         f"rerun it on a ladder that includes {m}")
 
     kinds = {d[-1] for d in data}
     if len(kinds) > 1:
@@ -351,22 +430,27 @@ def main():
     fig.patch.set_facecolor("white")
 
     for j, (label, thr, called, hit, miss, rec, prec, _k) in enumerate(data):
-        colour = SERIES[j % len(SERIES)]
+        colour = colour_for(label, j)
+        mk = [] if args.clean else marks.get(label.split()[0], [CHOSEN] if not marks else [])
         steps = trade(thr, hit, miss)
 
         hit_label = "on the assembled W" if args.kind == "real" \
             else "truly from the W"
         panel_retention(axes[0][j], thr, called, hit, miss, colour, label,
-                        hit_label)
+                        hit_label, mk)
         ylab = "off-W removed per on-W lost" if args.kind == "real" \
             else "false positives removed per true W lost"
-        panel_trade(axes[1][j], steps, colour, "", ylab if j == 0 else "")
+        panel_trade(axes[1][j], steps, colour, "", ylab if j == 0 else "", mk)
         if args.kind == "sim":
-            panel_accuracy(axes[2][j], thr, rec, prec, colour, "")
+            panel_accuracy(axes[2][j], thr, rec, prec, colour, "", mk)
         else:
-            panel_agreement(axes[2][j], thr, called, hit, colour, "")
+            panel_agreement(axes[2][j], thr, called, hit, colour, "", mk)
 
-    fig.suptitle("Choosing the k-mer threshold", fontsize=12.5, color=INK,
+    # Wrapped to the width of the panels. On a one-column figure an unwrapped
+    # title runs past the panel and the saved image grows a blank margin.
+    # A species name is never split across lines.
+    title = textwrap.fill(args.title.replace("B. ", "B.\u00a0"), width=max(30, int(pw * ncol * 11)))
+    fig.suptitle(title, fontsize=12.5, color=INK,
                  x=0.012, ha="left", y=0.995)
     fig.tight_layout(rect=(0, 0, 1, 0.97))
 

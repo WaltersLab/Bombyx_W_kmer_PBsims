@@ -1,40 +1,163 @@
 MANIFEST
-generated 2026-10-22
+generated 2026-10-29
 
-The six requested files are at the top level. Everything under
-supporting/ was not requested and is there because it is needed to
-check the six.
+5 pairs of k-mer tables and 9 FASTA files of called reads at the
+top level; README.md says what each is. Figures are under figures/, and
+everything under supporting/ is there to check the rest. Each file was
+copied from the path shown beneath it. A FASTA's md5 is of the whole file;
+a table's is of its rows, every line not starting with #.
 
-Each file was copied from the path shown beneath it. Sources are left
-in place, so this set is a snapshot and later pipeline runs do not
-change it.
+p50T_mori_f3_kmers_all.tsv                        91M  1,144,328 k-mers p50T, B. mori set mori_f3 (at least 3 of 6 females): every k-mer, by library
+                                                       from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50T_mori_f3_kmer_sample_matrix.tsv
+                                                       md5 9b63508c722b639ca5df0189eb816192
+p50T_mori_f3_kmers_W.tsv                          75M  934,620 k-mers   p50T, B. mori set mori_f3 (at least 3 of 6 females): those p50T's assembly places only on its W
+                                                       from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50T_mori_f3_kmer_sample_matrix_W.tsv
+                                                       md5 aedf1238e2ea1c27de4d9a206b001def
+p50ma_mori_f3_kmers_all.tsv                       91M  1,144,328 k-mers p50ma, B. mori set mori_f3 (at least 3 of 6 females): every k-mer, by library
+                                                       from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50ma_mori_f3_kmer_sample_matrix.tsv
+                                                       md5 9b63508c722b639ca5df0189eb816192
+p50ma_mori_f3_kmers_W.tsv                          9M  112,484 k-mers   p50ma, B. mori set mori_f3 (at least 3 of 6 females): those p50ma's assembly places only on its W
+                                                       from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50ma_mori_f3_kmer_sample_matrix_W.tsv
+                                                       md5 b12d53d453b43c67642b7d73fa623267
+p50T_mori_f6_kmers_all.tsv                        71M  890,218 k-mers   p50T, B. mori set mori_f6 (all 6 of 6 females): every k-mer, by library
+                                                       from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50T_mori_f6_kmer_sample_matrix.tsv
+                                                       md5 75bd4075a0136749b0f171289471f866
+p50T_mori_f6_kmers_W.tsv                          60M  748,496 k-mers   p50T, B. mori set mori_f6 (all 6 of 6 females): those p50T's assembly places only on its W
+                                                       from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50T_mori_f6_kmer_sample_matrix_W.tsv
+                                                       md5 abe201a4bfb4cc2f120d0c11ab37eca5
+p50ma_mori_f6_kmers_all.tsv                       71M  890,218 k-mers   p50ma, B. mori set mori_f6 (all 6 of 6 females): every k-mer, by library
+                                                       from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50ma_mori_f6_kmer_sample_matrix.tsv
+                                                       md5 75bd4075a0136749b0f171289471f866
+p50ma_mori_f6_kmers_W.tsv                          8M  94,555 k-mers    p50ma, B. mori set mori_f6 (all 6 of 6 females): those p50ma's assembly places only on its W
+                                                       from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50ma_mori_f6_kmer_sample_matrix_W.tsv
+                                                       md5 f5b2a4ebc9ec8b91a21bbf9ea9462787
+p50ma_mandarina_7M_f6_kmers_all.tsv               40M  532,912 k-mers   p50ma, B. mandarina set mandarina_7M_f6 (all 6 of 6 females): every k-mer, by library
+                                                       from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50ma_mandarina_7M_f6_kmer_sample_matrix.tsv
+                                                       md5 11beb98be96fc15f967a403f89f3a1d4
+p50ma_mandarina_7M_f6_kmers_W.tsv                  2M  26,066 k-mers    p50ma, B. mandarina set mandarina_7M_f6 (all 6 of 6 females): those p50ma's assembly places only on its W
+                                                       from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50ma_mandarina_7M_f6_kmer_sample_matrix_W.tsv
+                                                       md5 edb826a4b32e1a8d0595bd5cbd170116
 
-p50ma_kmers_all.tsv            91M  1144328 k-mers     p50ma: every female-specific 31-mer, by sample
-                                    from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50ma_kmer_sample_matrix.tsv
-p50ma_kmers_W.tsv               9M  112484 k-mers      p50ma: the W subset, by sample
-                                    from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50ma_kmer_sample_matrix_W.tsv
-p50ma_W_reads.fasta           243M  15865 reads        p50ma: HiFi reads called W
-                                    from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50ma_W_reads.fasta
-p50T_kmers_all.tsv             91M  1144328 k-mers     p50T: every female-specific 31-mer, by sample
-                                    from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50T_kmer_sample_matrix.tsv
-p50T_kmers_W.tsv               75M  934620 k-mers      p50T: the W subset, by sample
-                                    from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50T_kmer_sample_matrix_W.tsv
-p50T_W_reads.fasta            249M  16271 reads        p50T: HiFi reads called W
-                                    from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50T_W_reads.fasta
-supporting/sex_calls.tsv        3K  32 k-mers          sex validation, every sample, all three measures
-                                    from /scratch/y344n359/Bombyx_W_kmer/Validation/sex_calls.tsv
-supporting/validated.tsv        1K  30 k-mers          the samples that passed validation
-                                    from /scratch/y344n359/Bombyx_W_kmer/Validation/validated.tsv
-supporting/mori_panel.csv     380B  17 k-mers          the mori Illumina panel, with validated sex
-                                    from /scratch/y344n359/Bombyx_W_kmer/Kmer/meta/mori_trait.csv
-supporting/mandarina_panel.csv    295B  13 k-mers          the mandarina Illumina panel, with validated sex
-                                    from /scratch/y344n359/Bombyx_W_kmer/Kmer/meta/mandarina_trait.csv
-supporting/read_ids/p50ma_W_reads.ids    272K  15865 ids          p50ma: called read names alone
-                                    from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50ma_W_reads.ids
-supporting/read_ids/p50T_W_reads.ids    307K  16271 ids          p50T: called read names alone
-                                    from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50T_W_reads.ids
-supporting/indexcov/             -  55 files           indexcov per-chromosome coverage plots
+p50T_mori_f3_k50_W_reads.fasta                   245M  16,271 reads     p50T HiFi reads called at >= 50, B. mori set mori_f3 (at least 3 of 6 females)
+                                                       from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50T_mori_f3_k50_W_reads.fasta
+                                                       md5 9b780406bd60651021fcb7fcbd5c37a3
+supporting/read_ids/p50T_mori_f3_k50_W_reads.ids   307K  16,271 ids       the same, read names only
+                                                       from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50T_mori_f3_k50_W_reads.ids
+supporting/read_info/p50T_mori_f3_k50_W_reads.info.txt     2K  47 lines         how that FASTA was made
+                                                       from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50T_mori_f3_k50_W_reads.info.txt
+p50ma_mori_f3_k30_W_reads.fasta                  283M  18,736 reads     p50ma HiFi reads called at >= 30, B. mori set mori_f3 (at least 3 of 6 females)
+                                                       from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50ma_mori_f3_k30_W_reads.fasta
+                                                       md5 89dbfa4b87c7a66d2889b88f039c8394
+supporting/read_ids/p50ma_mori_f3_k30_W_reads.ids   322K  18,736 ids       the same, read names only
+                                                       from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50ma_mori_f3_k30_W_reads.ids
+supporting/read_info/p50ma_mori_f3_k30_W_reads.info.txt     2K  47 lines         how that FASTA was made
+                                                       from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50ma_mori_f3_k30_W_reads.info.txt
+p50ma_mori_f3_k50_W_reads.fasta                  239M  15,865 reads     p50ma HiFi reads called at >= 50, B. mori set mori_f3 (at least 3 of 6 females)
+                                                       from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50ma_mori_f3_k50_W_reads.fasta
+                                                       md5 06897679ebf51c5b03edf0e8c830b341
+supporting/read_ids/p50ma_mori_f3_k50_W_reads.ids   272K  15,865 ids       the same, read names only
+                                                       from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50ma_mori_f3_k50_W_reads.ids
+supporting/read_info/p50ma_mori_f3_k50_W_reads.info.txt     2K  47 lines         how that FASTA was made
+                                                       from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50ma_mori_f3_k50_W_reads.info.txt
+p50T_mori_f6_k50_W_reads.fasta                   242M  16,138 reads     p50T HiFi reads called at >= 50, B. mori set mori_f6 (all 6 of 6 females)
+                                                       from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50T_mori_f6_k50_W_reads.fasta
+                                                       md5 750d67d6ddd14c4a5c8738e35684295e
+supporting/read_ids/p50T_mori_f6_k50_W_reads.ids   305K  16,138 ids       the same, read names only
+                                                       from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50T_mori_f6_k50_W_reads.ids
+supporting/read_info/p50T_mori_f6_k50_W_reads.info.txt     2K  47 lines         how that FASTA was made
+                                                       from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50T_mori_f6_k50_W_reads.info.txt
+p50ma_mori_f6_k30_W_reads.fasta                  263M  17,456 reads     p50ma HiFi reads called at >= 30, B. mori set mori_f6 (all 6 of 6 females)
+                                                       from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50ma_mori_f6_k30_W_reads.fasta
+                                                       md5 2a84f643ae1b9c76f9226f5f26254849
+supporting/read_ids/p50ma_mori_f6_k30_W_reads.ids   300K  17,456 ids       the same, read names only
+                                                       from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50ma_mori_f6_k30_W_reads.ids
+supporting/read_info/p50ma_mori_f6_k30_W_reads.info.txt     2K  47 lines         how that FASTA was made
+                                                       from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50ma_mori_f6_k30_W_reads.info.txt
+p50ma_mori_f6_k50_W_reads.fasta                  224M  14,774 reads     p50ma HiFi reads called at >= 50, B. mori set mori_f6 (all 6 of 6 females)
+                                                       from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50ma_mori_f6_k50_W_reads.fasta
+                                                       md5 fb47943d823fbdd9a168e327e03e07b3
+supporting/read_ids/p50ma_mori_f6_k50_W_reads.ids   254K  14,774 ids       the same, read names only
+                                                       from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50ma_mori_f6_k50_W_reads.ids
+supporting/read_info/p50ma_mori_f6_k50_W_reads.info.txt     2K  47 lines         how that FASTA was made
+                                                       from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50ma_mori_f6_k50_W_reads.info.txt
+p50ma_mandarina_7M_f6_k30_W_reads.fasta          708M  44,602 reads     p50ma HiFi reads called at >= 30, B. mandarina set mandarina_7M_f6 (all 6 of 6 females)
+                                                       from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50ma_mandarina_7M_f6_k30_W_reads.fasta
+                                                       md5 633f4ef77cc1a879deb05f3867ab52c6
+supporting/read_ids/p50ma_mandarina_7M_f6_k30_W_reads.ids   765K  44,602 ids       the same, read names only
+                                                       from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50ma_mandarina_7M_f6_k30_W_reads.ids
+supporting/read_info/p50ma_mandarina_7M_f6_k30_W_reads.info.txt     2K  43 lines         how that FASTA was made
+                                                       from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50ma_mandarina_7M_f6_k30_W_reads.info.txt
+p50ma_mandarina_7M_f6_k50_W_reads.fasta          285M  18,003 reads     p50ma HiFi reads called at >= 50, B. mandarina set mandarina_7M_f6 (all 6 of 6 females)
+                                                       from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50ma_mandarina_7M_f6_k50_W_reads.fasta
+                                                       md5 b4d90161ec19fc0813ffdaa4df7d6905
+supporting/read_ids/p50ma_mandarina_7M_f6_k50_W_reads.ids   309K  18,003 ids       the same, read names only
+                                                       from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50ma_mandarina_7M_f6_k50_W_reads.ids
+supporting/read_info/p50ma_mandarina_7M_f6_k50_W_reads.info.txt     2K  43 lines         how that FASTA was made
+                                                       from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50ma_mandarina_7M_f6_k50_W_reads.info.txt
+p50ma_mandarina_7M_f6_k70_W_reads.fasta          164M  10,422 reads     p50ma HiFi reads called at >= 70, B. mandarina set mandarina_7M_f6 (all 6 of 6 females)
+                                                       from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50ma_mandarina_7M_f6_k70_W_reads.fasta
+                                                       md5 4fce342baa37e58cd24a988ad0b1758f
+supporting/read_ids/p50ma_mandarina_7M_f6_k70_W_reads.ids   179K  10,422 ids       the same, read names only
+                                                       from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50ma_mandarina_7M_f6_k70_W_reads.ids
+supporting/read_info/p50ma_mandarina_7M_f6_k70_W_reads.info.txt     2K  43 lines         how that FASTA was made
+                                                       from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50ma_mandarina_7M_f6_k70_W_reads.info.txt
 
-PENDING
+figures/fig_accuracy_mandarina_7M_f6.png         113K  drawn by plot_accuracy.py; its command is in figures/inputs.txt
+figures/fig_accuracy_mandarina_7M_f6_clean.png   106K  drawn by plot_accuracy.py; its command is in figures/inputs.txt
+figures/fig_accuracy_mori_f3.png                 168K  drawn by plot_accuracy.py; its command is in figures/inputs.txt
+figures/fig_accuracy_mori_f3_clean.png           160K  drawn by plot_accuracy.py; its command is in figures/inputs.txt
+figures/fig_accuracy_mori_f6.png                 168K  drawn by plot_accuracy.py; its command is in figures/inputs.txt
+figures/fig_accuracy_mori_f6_clean.png           159K  drawn by plot_accuracy.py; its command is in figures/inputs.txt
+figures/fig_kmer_placement.png                    95K  drawn by plot_placement.py; its command is in figures/inputs.txt
+figures/fig_pipeline_mandarina_7M_f6.png         187K  drawn by plot_pipeline.py; its command is in figures/inputs.txt
+figures/fig_pipeline_mori_f3.png                 185K  drawn by plot_pipeline.py; its command is in figures/inputs.txt
+figures/fig_pipeline_mori_f6.png                 185K  drawn by plot_pipeline.py; its command is in figures/inputs.txt
+figures/fig_threshold_real_mandarina_7M_f6.png   223K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_real_mandarina_7M_f6_clean.png   216K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_real_mori_f3.png           371K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_real_mori_f3_clean.png     352K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_real_mori_f6.png           375K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_real_mori_f6_clean.png     358K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_sim_mandarina_7M_f6.png    408K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_sim_mandarina_7M_f6_clean.png   394K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_sim_mori_f3.png            719K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_sim_mori_f3_clean.png      696K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_sim_mori_f6.png            722K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_sim_mori_f6_clean.png      695K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_accuracy_mandarina_7M_f6.pdf          17K  drawn by plot_accuracy.py; its command is in figures/inputs.txt
+figures/fig_accuracy_mandarina_7M_f6_clean.pdf    15K  drawn by plot_accuracy.py; its command is in figures/inputs.txt
+figures/fig_accuracy_mori_f3.pdf                  18K  drawn by plot_accuracy.py; its command is in figures/inputs.txt
+figures/fig_accuracy_mori_f3_clean.pdf            16K  drawn by plot_accuracy.py; its command is in figures/inputs.txt
+figures/fig_accuracy_mori_f6.pdf                  18K  drawn by plot_accuracy.py; its command is in figures/inputs.txt
+figures/fig_accuracy_mori_f6_clean.pdf            16K  drawn by plot_accuracy.py; its command is in figures/inputs.txt
+figures/fig_kmer_placement.pdf                    16K  drawn by plot_placement.py; its command is in figures/inputs.txt
+figures/fig_pipeline_mandarina_7M_f6.pdf          34K  drawn by plot_pipeline.py; its command is in figures/inputs.txt
+figures/fig_pipeline_mori_f3.pdf                  34K  drawn by plot_pipeline.py; its command is in figures/inputs.txt
+figures/fig_pipeline_mori_f6.pdf                  34K  drawn by plot_pipeline.py; its command is in figures/inputs.txt
+figures/fig_threshold_real_mandarina_7M_f6.pdf    24K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_real_mandarina_7M_f6_clean.pdf    21K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_real_mori_f3.pdf            30K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_real_mori_f3_clean.pdf      25K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_real_mori_f6.pdf            30K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_real_mori_f6_clean.pdf      25K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_sim_mandarina_7M_f6.pdf     31K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_sim_mandarina_7M_f6_clean.pdf    26K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_sim_mori_f3.pdf             44K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_sim_mori_f3_clean.pdf       34K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_sim_mori_f6.pdf             44K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_sim_mori_f6_clean.pdf       34K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/captions.md                                2K  the captions, kept off the images
+figures/inputs.txt                                14K  every figure command, with the files it read
+figures/figure_numbers.txt                        39K  what the figure scripts printed: the numbers behind each figure
 
-  nothing: all six files and all supporting material are present
+supporting/sex_calls.tsv                           3K  32 libraries     sexing of every library: depth ratio, read ratio, both calls
+                                                       from /scratch/y344n359/Bombyx_W_kmer/Validation/sex_calls.tsv
+supporting/validated.tsv                           1K  30 libraries     the libraries whose two measures agreed
+                                                       from /scratch/y344n359/Bombyx_W_kmer/Validation/validated.tsv
+supporting/mori_panel.csv                        380B  17 libraries     the B. mori panel as used, with called sex
+                                                       from /scratch/y344n359/Bombyx_W_kmer/Kmer/meta/mori_trait.csv
+supporting/mandarina_panel.csv                   295B  13 libraries     the B. mandarina panel as used, with called sex
+                                                       from /scratch/y344n359/Bombyx_W_kmer/Kmer/meta/mandarina_trait.csv
+panel_summary.tsv                                  6K  64 lines         both panels summarised, with per-library detail; written by 16_panel_summary.sh
+                                                       from /scratch/y344n359/Bombyx_W_kmer/Deliverables/panel_summary.tsv
+supporting/indexcov/                                -  55 files         indexcov coverage plots across each panel

@@ -1,0 +1,568 @@
+== plot_pipeline.py --out /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_pipeline_mori_f3 --panel B. mori --libraries 17 --females 6 --males 11 --depth 12.3 to 23.3 --female-ratio 0.61 to 0.64 --male-ratio 1.11 to 1.22 --rule at least 3 of 6 females --size 1144328 --thresholds p50T: 50 --thresholds p50ma: 30 and 50
+wrote /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_pipeline_mori_f3.png
+wrote /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_pipeline_mori_f3.pdf
+== plot_threshold.py --kind real --sweep p50T=/scratch/y344n359/Bombyx_W_chromosome/Partition/p50T_call/sweep.tsv --sweep p50ma=/scratch/y344n359/Bombyx_W_chromosome/Partition/p50ma_call/sweep.tsv --mark p50T=50 --mark p50ma=30,50 --panel 3.3x2.6 --title Choosing the threshold on real reads: B. mori set, at least 3 of 6 females --out /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_threshold_real_mori_f3
+wrote /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_threshold_real_mori_f3.png
+wrote /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_threshold_real_mori_f3.pdf
+
+p50T
+          step   off_removed   on_lost     ratio
+         20→30         7,255         6   1209.17
+         30→40           521         9     57.89
+         40→50           328        24     13.67
+         50→60            64         9      7.11
+         60→70            31        14      2.21
+         70→80             7        10      0.70
+        80→100            21        18      1.17
+       100→150            39        55      0.71
+       150→200            46        39      1.18
+       200→300           108        90      1.20
+       300→500           102       253      0.40
+      500→1000           277     1,409      0.20
+
+p50ma
+          step   off_removed   on_lost     ratio
+         20→30        10,531       408     25.81
+         30→40         1,111       520      2.14
+         40→50           745       495      1.51
+         50→60           300       528      0.57
+         60→70           153       519      0.29
+         70→80           196       538      0.36
+        80→100           120       990      0.12
+       100→150           167     2,028      0.08
+       150→200            53     1,511      0.04
+       200→300            85     2,032      0.04
+       300→500            38     2,349      0.02
+      500→1000            95     2,072      0.05
+== plot_threshold.py --kind sim --sweep p50T badread=/scratch/y344n359/Bombyx_W_chromosome/Simulation/partition/p50T_badread_female/sweep.tsv --sweep p50T pbsim3=/scratch/y344n359/Bombyx_W_chromosome/Simulation/partition/p50T_pbsim3_female/sweep.tsv --sweep p50ma badread=/scratch/y344n359/Bombyx_W_chromosome/Simulation/partition/p50ma_badread_female/sweep.tsv --sweep p50ma pbsim3=/scratch/y344n359/Bombyx_W_chromosome/Simulation/partition/p50ma_pbsim3_female/sweep.tsv --mark p50T=50 --mark p50ma=30,50 --panel 3.3x2.6 --title Choosing the threshold on simulated reads: B. mori set, at least 3 of 6 females --out /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_threshold_sim_mori_f3
+/scratch/y344n359/Bombyx_W_chromosome/Simulation/partition/p50T_badread_female/sweep.tsv: drawing up to 1000; rungs above it are in the table but not on the figure
+/scratch/y344n359/Bombyx_W_chromosome/Simulation/partition/p50T_pbsim3_female/sweep.tsv: no reads called at 10000; those rungs are left off the figure
+/scratch/y344n359/Bombyx_W_chromosome/Simulation/partition/p50T_pbsim3_female/sweep.tsv: drawing up to 1000; rungs above it are in the table but not on the figure
+/scratch/y344n359/Bombyx_W_chromosome/Simulation/partition/p50ma_badread_female/sweep.tsv: drawing up to 1000; rungs above it are in the table but not on the figure
+/scratch/y344n359/Bombyx_W_chromosome/Simulation/partition/p50ma_pbsim3_female/sweep.tsv: drawing up to 1000; rungs above it are in the table but not on the figure
+wrote /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_threshold_sim_mori_f3.png
+wrote /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_threshold_sim_mori_f3.pdf
+
+p50T badread
+          step   off_removed   on_lost     ratio
+         10→20         1,110         0       inf
+         20→30         1,082         0       inf
+         30→40            61         4     15.25
+         40→50            21         3      7.00
+         50→60             8         3      2.67
+         60→70             3         3      1.00
+         70→80             0         8      0.00
+        80→100             0         4      0.00
+       100→150             1        23      0.04
+       150→200             0        12      0.00
+       200→300             7        33      0.21
+       300→500             0        70      0.00
+      500→1000             0       291      0.00
+
+p50T pbsim3
+          step   off_removed   on_lost     ratio
+         10→20         7,423         6   1237.17
+         20→30         5,256        11    477.82
+         30→40           584         8     73.00
+         40→50           341        18     18.94
+         50→60            90         8     11.25
+         60→70            37         9      4.11
+         70→80            13        14      0.93
+        80→100             6        23      0.26
+       100→150             2        53      0.04
+       150→200             4        49      0.08
+       200→300            17        89      0.19
+       300→500             0       220      0.00
+      500→1000             0       965      0.00
+
+p50ma badread
+          step   off_removed   on_lost     ratio
+         10→20         1,324        84     15.76
+         20→30         1,057        81     13.05
+         30→40            86       105      0.82
+         40→50            47        94      0.50
+         50→60            26        98      0.27
+         60→70            16       115      0.14
+         70→80            18       113      0.16
+        80→100            21       189      0.11
+       100→150            16       400      0.04
+       150→200             0       331      0.00
+       200→300             9       474      0.02
+       300→500             7       478      0.01
+      500→1000             8       417      0.02
+
+p50ma pbsim3
+          step   off_removed   on_lost     ratio
+         10→20         7,807       260     30.03
+         20→30         5,408       238     22.72
+         30→40           773       323      2.39
+         40→50           431       275      1.57
+         50→60           153       309      0.50
+         60→70            84       315      0.27
+         70→80            81       293      0.28
+        80→100            61       598      0.10
+       100→150            53     1,234      0.04
+       150→200             4       853      0.00
+       200→300            30     1,179      0.03
+       300→500             7     1,326      0.01
+      500→1000            30     1,250      0.02
+== plot_accuracy.py --sweep p50T=/scratch/y344n359/Bombyx_W_chromosome/Simulation/partition/p50T_pbsim3_female/sweep.tsv --u50 p50T=/scratch/y344n359/Bombyx_W_chromosome/Kmer/results/p50T_ASM2736675v1/pbsim3/landscape/U50_W.ids --truth p50T=/scratch/y344n359/Bombyx_W_chromosome/Simulation/p50T_ASM2736675v1/pbsim3/female/p50T_ASM2736675v1_female_read_truth.tsv --sweep p50ma=/scratch/y344n359/Bombyx_W_chromosome/Simulation/partition/p50ma_pbsim3_female/sweep.tsv --u50 p50ma=/scratch/y344n359/Bombyx_W_chromosome/Kmer/results/p50ma_ASM3026992v2/pbsim3/landscape/U50_W.ids --truth p50ma=/scratch/y344n359/Bombyx_W_chromosome/Simulation/p50ma_ASM3026992v2/pbsim3/female/p50ma_ASM3026992v2_female_read_truth.tsv --mark p50T=50 --mark p50ma=30,50 --title Recall and precision on simulated reads: B. mori set, at least 3 of 6 females --out /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_accuracy_mori_f3
+dataset   W reads   u50 n   u50 W  u50 rec  u50 prec
+p50T        7,707   5,852   5,120    66.4%     87.5%
+p50ma       9,995   7,977   7,012    70.2%     87.9%
+wrote /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_accuracy_mori_f3.png
+wrote /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_accuracy_mori_f3.pdf
+== plot_threshold.py --kind real --sweep p50T=/scratch/y344n359/Bombyx_W_chromosome/Partition/p50T_call/sweep.tsv --sweep p50ma=/scratch/y344n359/Bombyx_W_chromosome/Partition/p50ma_call/sweep.tsv --clean --panel 3.3x2.6 --title Choosing the threshold on real reads: B. mori set, at least 3 of 6 females --out /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_threshold_real_mori_f3_clean
+wrote /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_threshold_real_mori_f3_clean.png
+wrote /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_threshold_real_mori_f3_clean.pdf
+
+p50T
+          step   off_removed   on_lost     ratio
+         20→30         7,255         6   1209.17
+         30→40           521         9     57.89
+         40→50           328        24     13.67
+         50→60            64         9      7.11
+         60→70            31        14      2.21
+         70→80             7        10      0.70
+        80→100            21        18      1.17
+       100→150            39        55      0.71
+       150→200            46        39      1.18
+       200→300           108        90      1.20
+       300→500           102       253      0.40
+      500→1000           277     1,409      0.20
+
+p50ma
+          step   off_removed   on_lost     ratio
+         20→30        10,531       408     25.81
+         30→40         1,111       520      2.14
+         40→50           745       495      1.51
+         50→60           300       528      0.57
+         60→70           153       519      0.29
+         70→80           196       538      0.36
+        80→100           120       990      0.12
+       100→150           167     2,028      0.08
+       150→200            53     1,511      0.04
+       200→300            85     2,032      0.04
+       300→500            38     2,349      0.02
+      500→1000            95     2,072      0.05
+== plot_threshold.py --kind sim --sweep p50T badread=/scratch/y344n359/Bombyx_W_chromosome/Simulation/partition/p50T_badread_female/sweep.tsv --sweep p50T pbsim3=/scratch/y344n359/Bombyx_W_chromosome/Simulation/partition/p50T_pbsim3_female/sweep.tsv --sweep p50ma badread=/scratch/y344n359/Bombyx_W_chromosome/Simulation/partition/p50ma_badread_female/sweep.tsv --sweep p50ma pbsim3=/scratch/y344n359/Bombyx_W_chromosome/Simulation/partition/p50ma_pbsim3_female/sweep.tsv --clean --panel 3.3x2.6 --title Choosing the threshold on simulated reads: B. mori set, at least 3 of 6 females --out /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_threshold_sim_mori_f3_clean
+/scratch/y344n359/Bombyx_W_chromosome/Simulation/partition/p50T_badread_female/sweep.tsv: drawing up to 1000; rungs above it are in the table but not on the figure
+/scratch/y344n359/Bombyx_W_chromosome/Simulation/partition/p50T_pbsim3_female/sweep.tsv: no reads called at 10000; those rungs are left off the figure
+/scratch/y344n359/Bombyx_W_chromosome/Simulation/partition/p50T_pbsim3_female/sweep.tsv: drawing up to 1000; rungs above it are in the table but not on the figure
+/scratch/y344n359/Bombyx_W_chromosome/Simulation/partition/p50ma_badread_female/sweep.tsv: drawing up to 1000; rungs above it are in the table but not on the figure
+/scratch/y344n359/Bombyx_W_chromosome/Simulation/partition/p50ma_pbsim3_female/sweep.tsv: drawing up to 1000; rungs above it are in the table but not on the figure
+wrote /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_threshold_sim_mori_f3_clean.png
+wrote /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_threshold_sim_mori_f3_clean.pdf
+
+p50T badread
+          step   off_removed   on_lost     ratio
+         10→20         1,110         0       inf
+         20→30         1,082         0       inf
+         30→40            61         4     15.25
+         40→50            21         3      7.00
+         50→60             8         3      2.67
+         60→70             3         3      1.00
+         70→80             0         8      0.00
+        80→100             0         4      0.00
+       100→150             1        23      0.04
+       150→200             0        12      0.00
+       200→300             7        33      0.21
+       300→500             0        70      0.00
+      500→1000             0       291      0.00
+
+p50T pbsim3
+          step   off_removed   on_lost     ratio
+         10→20         7,423         6   1237.17
+         20→30         5,256        11    477.82
+         30→40           584         8     73.00
+         40→50           341        18     18.94
+         50→60            90         8     11.25
+         60→70            37         9      4.11
+         70→80            13        14      0.93
+        80→100             6        23      0.26
+       100→150             2        53      0.04
+       150→200             4        49      0.08
+       200→300            17        89      0.19
+       300→500             0       220      0.00
+      500→1000             0       965      0.00
+
+p50ma badread
+          step   off_removed   on_lost     ratio
+         10→20         1,324        84     15.76
+         20→30         1,057        81     13.05
+         30→40            86       105      0.82
+         40→50            47        94      0.50
+         50→60            26        98      0.27
+         60→70            16       115      0.14
+         70→80            18       113      0.16
+        80→100            21       189      0.11
+       100→150            16       400      0.04
+       150→200             0       331      0.00
+       200→300             9       474      0.02
+       300→500             7       478      0.01
+      500→1000             8       417      0.02
+
+p50ma pbsim3
+          step   off_removed   on_lost     ratio
+         10→20         7,807       260     30.03
+         20→30         5,408       238     22.72
+         30→40           773       323      2.39
+         40→50           431       275      1.57
+         50→60           153       309      0.50
+         60→70            84       315      0.27
+         70→80            81       293      0.28
+        80→100            61       598      0.10
+       100→150            53     1,234      0.04
+       150→200             4       853      0.00
+       200→300            30     1,179      0.03
+       300→500             7     1,326      0.01
+      500→1000            30     1,250      0.02
+== plot_accuracy.py --sweep p50T=/scratch/y344n359/Bombyx_W_chromosome/Simulation/partition/p50T_pbsim3_female/sweep.tsv --u50 p50T=/scratch/y344n359/Bombyx_W_chromosome/Kmer/results/p50T_ASM2736675v1/pbsim3/landscape/U50_W.ids --truth p50T=/scratch/y344n359/Bombyx_W_chromosome/Simulation/p50T_ASM2736675v1/pbsim3/female/p50T_ASM2736675v1_female_read_truth.tsv --sweep p50ma=/scratch/y344n359/Bombyx_W_chromosome/Simulation/partition/p50ma_pbsim3_female/sweep.tsv --u50 p50ma=/scratch/y344n359/Bombyx_W_chromosome/Kmer/results/p50ma_ASM3026992v2/pbsim3/landscape/U50_W.ids --truth p50ma=/scratch/y344n359/Bombyx_W_chromosome/Simulation/p50ma_ASM3026992v2/pbsim3/female/p50ma_ASM3026992v2_female_read_truth.tsv --clean --title Recall and precision on simulated reads: B. mori set, at least 3 of 6 females --out /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_accuracy_mori_f3_clean
+dataset   W reads   u50 n   u50 W  u50 rec  u50 prec
+p50T        7,707   5,852   5,120    66.4%     87.5%
+p50ma       9,995   7,977   7,012    70.2%     87.9%
+wrote /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_accuracy_mori_f3_clean.png
+wrote /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_accuracy_mori_f3_clean.pdf
+== plot_pipeline.py --out /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_pipeline_mori_f6 --panel B. mori --libraries 17 --females 6 --males 11 --depth 12.3 to 23.3 --female-ratio 0.61 to 0.64 --male-ratio 1.11 to 1.22 --rule all 6 of 6 females --size 890218 --thresholds p50T: 50 --thresholds p50ma: 30 and 50
+wrote /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_pipeline_mori_f6.png
+wrote /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_pipeline_mori_f6.pdf
+== plot_threshold.py --kind real --sweep p50T=/scratch/y344n359/Bombyx_W_chromosome/Partition/p50T_call_mori_f6/sweep.tsv --sweep p50ma=/scratch/y344n359/Bombyx_W_chromosome/Partition/p50ma_call_mori_f6/sweep.tsv --mark p50T=50 --mark p50ma=30,50 --panel 3.3x2.6 --title Choosing the threshold on real reads: B. mori set, all 6 of 6 females --out /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_threshold_real_mori_f6
+wrote /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_threshold_real_mori_f6.png
+wrote /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_threshold_real_mori_f6.pdf
+
+p50T
+          step   off_removed   on_lost     ratio
+         20→30         5,968        11    542.55
+         30→40           256        18     14.22
+         40→50           231        20     11.55
+         50→60            50        11      4.55
+         60→70            17        19      0.89
+         70→80            14         7      2.00
+        80→100            29        22      1.32
+       100→150            40        63      0.63
+       150→200            74        53      1.40
+       200→300            82       133      0.62
+       300→500           124       443      0.28
+      500→1000           385     1,948      0.20
+
+p50ma
+          step   off_removed   on_lost     ratio
+         20→30         8,846       592     14.94
+         30→40           735       571      1.29
+         40→50           691       685      1.01
+         50→60           150       636      0.24
+         60→70           147       589      0.25
+         70→80           110       605      0.18
+        80→100            53       960      0.06
+       100→150           169     2,021      0.08
+       150→200            45     1,417      0.03
+       200→300            37     1,937      0.02
+       300→500            11     2,312      0.00
+      500→1000            87     1,724      0.05
+== plot_threshold.py --kind sim --sweep p50T badread=/scratch/y344n359/Bombyx_W_chromosome/Simulation/partition/p50T_badread_mori_f6/sweep.tsv --sweep p50T pbsim3=/scratch/y344n359/Bombyx_W_chromosome/Simulation/partition/p50T_pbsim3_mori_f6/sweep.tsv --sweep p50ma badread=/scratch/y344n359/Bombyx_W_chromosome/Simulation/partition/p50ma_badread_mori_f6/sweep.tsv --sweep p50ma pbsim3=/scratch/y344n359/Bombyx_W_chromosome/Simulation/partition/p50ma_pbsim3_mori_f6/sweep.tsv --mark p50T=50 --mark p50ma=30,50 --panel 3.3x2.6 --title Choosing the threshold on simulated reads: B. mori set, all 6 of 6 females --out /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_threshold_sim_mori_f6
+wrote /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_threshold_sim_mori_f6.png
+wrote /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_threshold_sim_mori_f6.pdf
+
+p50T badread
+          step   off_removed   on_lost     ratio
+         10→20           981         7    140.14
+         20→30           821         6    136.83
+         30→40            41         9      4.56
+         40→50            11         8      1.38
+         50→60             5        11      0.45
+         60→70             1         4      0.25
+         70→80             1         0       inf
+        80→100             0         6      0.00
+       100→150             1        16      0.06
+       150→200             6        14      0.43
+       200→300             0        43      0.00
+       300→500             0       103      0.00
+      500→1000             0       404      0.00
+
+p50T pbsim3
+          step   off_removed   on_lost     ratio
+         10→20         6,179        31    199.32
+         20→30         4,457        13    342.85
+         30→40           317        16     19.81
+         40→50           215        18     11.94
+         50→60            47        12      3.92
+         60→70            14        17      0.82
+         70→80             6        13      0.46
+        80→100             3        33      0.09
+       100→150             6        48      0.12
+       150→200            15        51      0.29
+       200→300             0       139      0.00
+       300→500             0       334      0.00
+      500→1000             0     1,268      0.00
+
+p50ma badread
+          step   off_removed   on_lost     ratio
+         10→20         1,124       103     10.91
+         20→30           814       120      6.78
+         30→40            59       123      0.48
+         40→50            51       118      0.43
+         50→60            19       128      0.15
+         60→70            12       121      0.10
+         70→80            14       122      0.11
+        80→100             8       217      0.04
+       100→150            13       380      0.03
+       150→200             1       312      0.00
+       200→300             7       445      0.02
+       300→500             0       453      0.00
+      500→1000             8       382      0.02
+
+p50ma pbsim3
+          step   off_removed   on_lost     ratio
+         10→20         6,555       338     19.39
+         20→30         4,556       341     13.36
+         30→40           499       366      1.36
+         40→50           346       364      0.95
+         50→60            86       359      0.24
+         60→70            49       333      0.15
+         70→80            51       354      0.14
+        80→100            26       625      0.04
+       100→150            54     1,189      0.05
+       150→200             5       813      0.01
+       200→300             8     1,110      0.01
+       300→500             2     1,319      0.00
+      500→1000            28     1,015      0.03
+== plot_accuracy.py --sweep p50T=/scratch/y344n359/Bombyx_W_chromosome/Simulation/partition/p50T_pbsim3_mori_f6/sweep.tsv --u50 p50T=/scratch/y344n359/Bombyx_W_chromosome/Kmer/results/p50T_ASM2736675v1/pbsim3/landscape/U50_W.ids --truth p50T=/scratch/y344n359/Bombyx_W_chromosome/Simulation/p50T_ASM2736675v1/pbsim3/female/p50T_ASM2736675v1_female_read_truth.tsv --sweep p50ma=/scratch/y344n359/Bombyx_W_chromosome/Simulation/partition/p50ma_pbsim3_mori_f6/sweep.tsv --u50 p50ma=/scratch/y344n359/Bombyx_W_chromosome/Kmer/results/p50ma_ASM3026992v2/pbsim3/landscape/U50_W.ids --truth p50ma=/scratch/y344n359/Bombyx_W_chromosome/Simulation/p50ma_ASM3026992v2/pbsim3/female/p50ma_ASM3026992v2_female_read_truth.tsv --mark p50T=50 --mark p50ma=30,50 --title Recall and precision on simulated reads: B. mori set, all 6 of 6 females --out /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_accuracy_mori_f6
+dataset   W reads   u50 n   u50 W  u50 rec  u50 prec
+p50T        7,707   5,852   5,120    66.4%     87.5%
+p50ma       9,995   7,977   7,012    70.2%     87.9%
+wrote /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_accuracy_mori_f6.png
+wrote /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_accuracy_mori_f6.pdf
+== plot_threshold.py --kind real --sweep p50T=/scratch/y344n359/Bombyx_W_chromosome/Partition/p50T_call_mori_f6/sweep.tsv --sweep p50ma=/scratch/y344n359/Bombyx_W_chromosome/Partition/p50ma_call_mori_f6/sweep.tsv --clean --panel 3.3x2.6 --title Choosing the threshold on real reads: B. mori set, all 6 of 6 females --out /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_threshold_real_mori_f6_clean
+wrote /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_threshold_real_mori_f6_clean.png
+wrote /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_threshold_real_mori_f6_clean.pdf
+
+p50T
+          step   off_removed   on_lost     ratio
+         20→30         5,968        11    542.55
+         30→40           256        18     14.22
+         40→50           231        20     11.55
+         50→60            50        11      4.55
+         60→70            17        19      0.89
+         70→80            14         7      2.00
+        80→100            29        22      1.32
+       100→150            40        63      0.63
+       150→200            74        53      1.40
+       200→300            82       133      0.62
+       300→500           124       443      0.28
+      500→1000           385     1,948      0.20
+
+p50ma
+          step   off_removed   on_lost     ratio
+         20→30         8,846       592     14.94
+         30→40           735       571      1.29
+         40→50           691       685      1.01
+         50→60           150       636      0.24
+         60→70           147       589      0.25
+         70→80           110       605      0.18
+        80→100            53       960      0.06
+       100→150           169     2,021      0.08
+       150→200            45     1,417      0.03
+       200→300            37     1,937      0.02
+       300→500            11     2,312      0.00
+      500→1000            87     1,724      0.05
+== plot_threshold.py --kind sim --sweep p50T badread=/scratch/y344n359/Bombyx_W_chromosome/Simulation/partition/p50T_badread_mori_f6/sweep.tsv --sweep p50T pbsim3=/scratch/y344n359/Bombyx_W_chromosome/Simulation/partition/p50T_pbsim3_mori_f6/sweep.tsv --sweep p50ma badread=/scratch/y344n359/Bombyx_W_chromosome/Simulation/partition/p50ma_badread_mori_f6/sweep.tsv --sweep p50ma pbsim3=/scratch/y344n359/Bombyx_W_chromosome/Simulation/partition/p50ma_pbsim3_mori_f6/sweep.tsv --clean --panel 3.3x2.6 --title Choosing the threshold on simulated reads: B. mori set, all 6 of 6 females --out /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_threshold_sim_mori_f6_clean
+wrote /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_threshold_sim_mori_f6_clean.png
+wrote /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_threshold_sim_mori_f6_clean.pdf
+
+p50T badread
+          step   off_removed   on_lost     ratio
+         10→20           981         7    140.14
+         20→30           821         6    136.83
+         30→40            41         9      4.56
+         40→50            11         8      1.38
+         50→60             5        11      0.45
+         60→70             1         4      0.25
+         70→80             1         0       inf
+        80→100             0         6      0.00
+       100→150             1        16      0.06
+       150→200             6        14      0.43
+       200→300             0        43      0.00
+       300→500             0       103      0.00
+      500→1000             0       404      0.00
+
+p50T pbsim3
+          step   off_removed   on_lost     ratio
+         10→20         6,179        31    199.32
+         20→30         4,457        13    342.85
+         30→40           317        16     19.81
+         40→50           215        18     11.94
+         50→60            47        12      3.92
+         60→70            14        17      0.82
+         70→80             6        13      0.46
+        80→100             3        33      0.09
+       100→150             6        48      0.12
+       150→200            15        51      0.29
+       200→300             0       139      0.00
+       300→500             0       334      0.00
+      500→1000             0     1,268      0.00
+
+p50ma badread
+          step   off_removed   on_lost     ratio
+         10→20         1,124       103     10.91
+         20→30           814       120      6.78
+         30→40            59       123      0.48
+         40→50            51       118      0.43
+         50→60            19       128      0.15
+         60→70            12       121      0.10
+         70→80            14       122      0.11
+        80→100             8       217      0.04
+       100→150            13       380      0.03
+       150→200             1       312      0.00
+       200→300             7       445      0.02
+       300→500             0       453      0.00
+      500→1000             8       382      0.02
+
+p50ma pbsim3
+          step   off_removed   on_lost     ratio
+         10→20         6,555       338     19.39
+         20→30         4,556       341     13.36
+         30→40           499       366      1.36
+         40→50           346       364      0.95
+         50→60            86       359      0.24
+         60→70            49       333      0.15
+         70→80            51       354      0.14
+        80→100            26       625      0.04
+       100→150            54     1,189      0.05
+       150→200             5       813      0.01
+       200→300             8     1,110      0.01
+       300→500             2     1,319      0.00
+      500→1000            28     1,015      0.03
+== plot_accuracy.py --sweep p50T=/scratch/y344n359/Bombyx_W_chromosome/Simulation/partition/p50T_pbsim3_mori_f6/sweep.tsv --u50 p50T=/scratch/y344n359/Bombyx_W_chromosome/Kmer/results/p50T_ASM2736675v1/pbsim3/landscape/U50_W.ids --truth p50T=/scratch/y344n359/Bombyx_W_chromosome/Simulation/p50T_ASM2736675v1/pbsim3/female/p50T_ASM2736675v1_female_read_truth.tsv --sweep p50ma=/scratch/y344n359/Bombyx_W_chromosome/Simulation/partition/p50ma_pbsim3_mori_f6/sweep.tsv --u50 p50ma=/scratch/y344n359/Bombyx_W_chromosome/Kmer/results/p50ma_ASM3026992v2/pbsim3/landscape/U50_W.ids --truth p50ma=/scratch/y344n359/Bombyx_W_chromosome/Simulation/p50ma_ASM3026992v2/pbsim3/female/p50ma_ASM3026992v2_female_read_truth.tsv --clean --title Recall and precision on simulated reads: B. mori set, all 6 of 6 females --out /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_accuracy_mori_f6_clean
+dataset   W reads   u50 n   u50 W  u50 rec  u50 prec
+p50T        7,707   5,852   5,120    66.4%     87.5%
+p50ma       9,995   7,977   7,012    70.2%     87.9%
+wrote /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_accuracy_mori_f6_clean.png
+wrote /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_accuracy_mori_f6_clean.pdf
+== plot_pipeline.py --out /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_pipeline_mandarina_7M_f6 --panel B. mandarina --libraries 15 --females 6 --males 7 --depth 16.9 to 137.3 --female-ratio 0.62 to 0.79 --male-ratio 1.06 to 1.22 --rule all 6 of 6 females --size 532912 --thresholds p50ma: 30, 50 and 70
+wrote /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_pipeline_mandarina_7M_f6.png
+wrote /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_pipeline_mandarina_7M_f6.pdf
+== plot_threshold.py --kind real --sweep p50ma=/scratch/y344n359/Bombyx_W_chromosome/Partition/p50ma_call_mandarina_7M_f6/sweep.tsv --mark p50ma=30,50,70 --panel 3.3x2.6 --title Choosing the threshold on real reads: B. mandarina set, all 6 of 6 females --out /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_threshold_real_mandarina_7M_f6
+wrote /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_threshold_real_mandarina_7M_f6.png
+wrote /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_threshold_real_mandarina_7M_f6.pdf
+
+p50ma
+          step   off_removed   on_lost     ratio
+         20→30        39,721       838     47.40
+         30→40        18,394       572     32.16
+         40→50         7,282       351     20.75
+         50→60         4,381       403     10.87
+         60→70         2,646       151     17.52
+         70→80         1,374       212      6.48
+        80→100         1,584       296      5.35
+       100→150         1,792       514      3.49
+       150→200           982       308      3.19
+       200→300           760       560      1.36
+       300→500           259       637      0.41
+      500→1000             1       703      0.00
+== plot_threshold.py --kind sim --sweep p50ma badread=/scratch/y344n359/Bombyx_W_chromosome/Simulation/partition/p50ma_badread_mandarina_7M_f6/sweep.tsv --sweep p50ma pbsim3=/scratch/y344n359/Bombyx_W_chromosome/Simulation/partition/p50ma_pbsim3_mandarina_7M_f6/sweep.tsv --mark p50ma=30,50,70 --panel 3.3x2.6 --title Choosing the threshold on simulated reads: B. mandarina set, all 6 of 6 females --out /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_threshold_sim_mandarina_7M_f6
+wrote /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_threshold_sim_mandarina_7M_f6.png
+wrote /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_threshold_sim_mandarina_7M_f6.pdf
+
+p50ma badread
+          step   off_removed   on_lost     ratio
+         10→20         9,941       330     30.12
+         20→30         4,258       189     22.53
+         30→40         1,977       136     14.54
+         40→50           796        57     13.96
+         50→60           476        85      5.60
+         60→70           258        28      9.21
+         70→80           161        47      3.43
+        80→100           192        63      3.05
+       100→150           197        94      2.10
+       150→200           113        83      1.36
+       200→300            84       109      0.77
+       300→500            23       127      0.18
+      500→1000             0       138      0.00
+
+p50ma pbsim3
+          step   off_removed   on_lost     ratio
+         10→20        27,235     1,002     27.18
+         20→30        11,726       552     21.24
+         30→40         5,367       383     14.01
+         40→50         2,096       194     10.80
+         50→60         1,185       200      5.92
+         60→70           719       123      5.85
+         70→80           379       121      3.13
+        80→100           420       167      2.51
+       100→150           471       301      1.56
+       150→200           262       209      1.25
+       200→300           208       318      0.65
+       300→500            65       368      0.18
+      500→1000             0       333      0.00
+== plot_accuracy.py --sweep p50ma=/scratch/y344n359/Bombyx_W_chromosome/Simulation/partition/p50ma_pbsim3_mandarina_7M_f6/sweep.tsv --u50 p50ma=/scratch/y344n359/Bombyx_W_chromosome/Kmer/results/p50ma_ASM3026992v2/pbsim3/landscape/U50_W.ids --truth p50ma=/scratch/y344n359/Bombyx_W_chromosome/Simulation/p50ma_ASM3026992v2/pbsim3/female/p50ma_ASM3026992v2_female_read_truth.tsv --mark p50ma=30,50,70 --title Recall and precision on simulated reads: B. mandarina set, all 6 of 6 females --out /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_accuracy_mandarina_7M_f6
+dataset   W reads   u50 n   u50 W  u50 rec  u50 prec
+p50ma       9,995   7,977   7,012    70.2%     87.9%
+wrote /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_accuracy_mandarina_7M_f6.png
+wrote /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_accuracy_mandarina_7M_f6.pdf
+== plot_threshold.py --kind real --sweep p50ma=/scratch/y344n359/Bombyx_W_chromosome/Partition/p50ma_call_mandarina_7M_f6/sweep.tsv --clean --panel 3.3x2.6 --title Choosing the threshold on real reads: B. mandarina set, all 6 of 6 females --out /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_threshold_real_mandarina_7M_f6_clean
+wrote /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_threshold_real_mandarina_7M_f6_clean.png
+wrote /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_threshold_real_mandarina_7M_f6_clean.pdf
+
+p50ma
+          step   off_removed   on_lost     ratio
+         20→30        39,721       838     47.40
+         30→40        18,394       572     32.16
+         40→50         7,282       351     20.75
+         50→60         4,381       403     10.87
+         60→70         2,646       151     17.52
+         70→80         1,374       212      6.48
+        80→100         1,584       296      5.35
+       100→150         1,792       514      3.49
+       150→200           982       308      3.19
+       200→300           760       560      1.36
+       300→500           259       637      0.41
+      500→1000             1       703      0.00
+== plot_threshold.py --kind sim --sweep p50ma badread=/scratch/y344n359/Bombyx_W_chromosome/Simulation/partition/p50ma_badread_mandarina_7M_f6/sweep.tsv --sweep p50ma pbsim3=/scratch/y344n359/Bombyx_W_chromosome/Simulation/partition/p50ma_pbsim3_mandarina_7M_f6/sweep.tsv --clean --panel 3.3x2.6 --title Choosing the threshold on simulated reads: B. mandarina set, all 6 of 6 females --out /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_threshold_sim_mandarina_7M_f6_clean
+wrote /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_threshold_sim_mandarina_7M_f6_clean.png
+wrote /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_threshold_sim_mandarina_7M_f6_clean.pdf
+
+p50ma badread
+          step   off_removed   on_lost     ratio
+         10→20         9,941       330     30.12
+         20→30         4,258       189     22.53
+         30→40         1,977       136     14.54
+         40→50           796        57     13.96
+         50→60           476        85      5.60
+         60→70           258        28      9.21
+         70→80           161        47      3.43
+        80→100           192        63      3.05
+       100→150           197        94      2.10
+       150→200           113        83      1.36
+       200→300            84       109      0.77
+       300→500            23       127      0.18
+      500→1000             0       138      0.00
+
+p50ma pbsim3
+          step   off_removed   on_lost     ratio
+         10→20        27,235     1,002     27.18
+         20→30        11,726       552     21.24
+         30→40         5,367       383     14.01
+         40→50         2,096       194     10.80
+         50→60         1,185       200      5.92
+         60→70           719       123      5.85
+         70→80           379       121      3.13
+        80→100           420       167      2.51
+       100→150           471       301      1.56
+       150→200           262       209      1.25
+       200→300           208       318      0.65
+       300→500            65       368      0.18
+      500→1000             0       333      0.00
+== plot_accuracy.py --sweep p50ma=/scratch/y344n359/Bombyx_W_chromosome/Simulation/partition/p50ma_pbsim3_mandarina_7M_f6/sweep.tsv --u50 p50ma=/scratch/y344n359/Bombyx_W_chromosome/Kmer/results/p50ma_ASM3026992v2/pbsim3/landscape/U50_W.ids --truth p50ma=/scratch/y344n359/Bombyx_W_chromosome/Simulation/p50ma_ASM3026992v2/pbsim3/female/p50ma_ASM3026992v2_female_read_truth.tsv --clean --title Recall and precision on simulated reads: B. mandarina set, all 6 of 6 females --out /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_accuracy_mandarina_7M_f6_clean
+dataset   W reads   u50 n   u50 W  u50 rec  u50 prec
+p50ma       9,995   7,977   7,012    70.2%     87.9%
+wrote /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_accuracy_mandarina_7M_f6_clean.png
+wrote /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_accuracy_mandarina_7M_f6_clean.pdf
+== plot_placement.py --placement mori_f3:p50T_ASM2736675v1:934620:1144328 --placement mori_f3:p50ma_ASM3026992v2:112484:1144328 --placement mori_f6:p50T_ASM2736675v1:748496:890218 --placement mori_f6:p50ma_ASM3026992v2:94555:890218 --placement mandarina_7M_f6:p50T_ASM2736675v1:210860:532912 --placement mandarina_7M_f6:p50ma_ASM3026992v2:26066:532912 --out /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_kmer_placement
+mori_f3          p50T_ASM2736675v1     81.7%
+mori_f3          p50ma_ASM3026992v2     9.8%
+mori_f6          p50T_ASM2736675v1     84.1%
+mori_f6          p50ma_ASM3026992v2    10.6%
+mandarina_7M_f6  p50T_ASM2736675v1     39.6%
+mandarina_7M_f6  p50ma_ASM3026992v2     4.9%
+wrote /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_kmer_placement.png
+wrote /scratch/y344n359/Bombyx_W_kmer/Deliverables/figures/fig_kmer_placement.pdf
