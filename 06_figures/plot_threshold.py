@@ -35,12 +35,14 @@ Writes <out>.png and <out>.pdf. Captions live in captions.md, not on the image.
 
 import argparse
 import csv
+import math
 import sys
 import textwrap
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.legend_handler import HandlerTuple
 from matplotlib.ticker import FuncFormatter, LogLocator, NullFormatter
 
 BLUE, ORANGE, GREY = "#2a78d6", "#eb6834", "#8a8984"
@@ -72,7 +74,18 @@ def mark_label(ax, marks):
 
     Alternate labels sit a line lower, because 50 and 70 are close on a log
     axis and side by side they read as 5070.
+
+    Changed on 30 Oct: the top of the axis is raised first, so the labels sit
+    in a strip no data reaches. They used to rely on every series starting
+    below its own maximum, which holds for the mori sets; the mandarina set's
+    called curve starts at its maximum, top left, and the labels' white boxes
+    cut it.
     """
+    if marks:
+        lo, hi = ax.get_ylim()
+        # On a log axis: put the highest data at HEADROOM of the height.
+        span = math.log10(hi) - math.log10(lo)
+        ax.set_ylim(lo, 10 ** (math.log10(lo) + span / HEADROOM))
     for i, m in enumerate(sorted(marks)):
         ax.axvline(m, color=INK, lw=1.0, ls=(0, (4, 3)), alpha=0.7)
         ax.annotate(str(m), xy=(m, 0.97 if i % 2 == 0 else 0.86),
@@ -195,13 +208,42 @@ def thousands(v, _):
     return f"{int(v):,}" if v >= 1 else f"{v:g}"
 
 
-def legend(ax, fontsize):
-    """Where it covers least, without a frame so no curve is hidden behind it.
+HEADROOM = 0.76     # top panel: data below this fraction, threshold labels above
+LEGEND_W = 1.45     # inches, the column to the right of the panels
+LEGEND_WRAP = 18    # characters per legend line
 
-    The write-up fixed every legend at the lower left, which is clear for the
-    mori sets and sits on the curves for the mandarina one.
+
+def row_legend(lax, row, fontsize):
+    """One legend per row, in its own column to the right of the panels.
+
+    Changed on 30 Oct. Each panel used to carry its own legend inside the axes
+    at loc="best", without a frame. For the mori sets "best" found a clear
+    corner. For the mandarina set the curves run corner to corner, there is no
+    clear corner, and the legend was written over the lines, which showed
+    through it. A frame would have hidden the data instead, so the legend has
+    left the axes.
+
+    The entries are the same in every column of a row; only the colour, which
+    gives the dataset, differs. So each entry shows one short line per colour
+    it appears in, blue and orange where the row has both datasets.
     """
-    ax.legend(fontsize=fontsize, loc="best", frameon=False)
+    order, by_label = [], {}
+    for ax in row:
+        for h, lab in zip(*ax.get_legend_handles_labels()):
+            if lab not in by_label:
+                order.append(lab)
+                by_label[lab] = []
+            colours = [x.get_color() for x in by_label[lab]]
+            if h.get_color() not in colours:
+                by_label[lab].append(h)
+    if not order:
+        return
+    lax.legend([tuple(by_label[lab]) for lab in order],
+               [textwrap.fill(lab, LEGEND_WRAP) for lab in order],
+               handler_map={tuple: HandlerTuple(ndivide=None, pad=0.4)},
+               handlelength=2.6, fontsize=fontsize, frameon=False,
+               loc="center left", bbox_to_anchor=(0.0, 0.5),
+               labelspacing=0.9, borderaxespad=0.0)
 
 
 def style(ax, title=None, xlabel=None, ylabel=None):
@@ -249,7 +291,6 @@ def panel_retention(ax, thr, called, hit, miss, colour, title, hit_label, marks)
     # in every case because the series all start below their own maximum.
     mark_label(ax, marks)
     style(ax, title, "minimum matching 31-mers", "reads")
-    legend(ax, 8)
 
 
 def panel_trade(ax, steps, colour, title, ylabel, marks):
@@ -333,7 +374,6 @@ def panel_accuracy(ax, thr, rec, prec, colour, title, marks):
     for m in marks:
         ax.axvline(m, color=INK, lw=1.0, ls=(0, (4, 3)), alpha=0.7)
     style(ax, title, "minimum matching 31-mers", "per cent")
-    legend(ax, 8)
 
 
 def panel_agreement(ax, thr, called, hit, colour, title, marks):
@@ -359,7 +399,6 @@ def panel_agreement(ax, thr, called, hit, colour, title, marks):
     for m in marks:
         ax.axvline(m, color=INK, lw=1.0, ls=(0, (4, 3)), alpha=0.7)
     style(ax, title, "minimum matching 31-mers", "per cent")
-    legend(ax, 7.5)
 
 
 def main():
@@ -425,8 +464,14 @@ def main():
     nrow = 3   # both kinds: the third row differs in what it can honestly show
     ncol = len(data)
     pw, ph = (float(v) for v in args.panel.lower().split("x"))
-    fig, axes = plt.subplots(nrow, ncol, figsize=(pw * ncol, ph * nrow),
-                             squeeze=False)
+    # One extra, narrower column on the right holds each row's legend, so the
+    # panels stay the same width as each other and nothing is drawn over data.
+    fig, grid = plt.subplots(nrow, ncol + 1, figsize=(pw * ncol + LEGEND_W, ph * nrow),
+                             squeeze=False,
+                             gridspec_kw={"width_ratios": [pw] * ncol + [LEGEND_W]})
+    axes = [row[:ncol] for row in grid]
+    for row in grid:
+        row[ncol].axis("off")
     fig.patch.set_facecolor("white")
 
     for j, (label, thr, called, hit, miss, rec, prec, _k) in enumerate(data):
@@ -445,6 +490,9 @@ def main():
             panel_accuracy(axes[2][j], thr, rec, prec, colour, "", mk)
         else:
             panel_agreement(axes[2][j], thr, called, hit, colour, "", mk)
+
+    for i in range(nrow):
+        row_legend(grid[i][ncol], axes[i], 8)
 
     # Wrapped to the width of the panels. On a one-column figure an unwrapped
     # title runs past the panel and the saved image grows a blank margin.
