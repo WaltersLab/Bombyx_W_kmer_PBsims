@@ -111,7 +111,11 @@ CALLS=(
     "p50ma|mandarina_7M_f6|30"
     "p50ma|mandarina_7M_f6|50"
     "p50ma|mandarina_7M_f6|70"
+    "p50ma|mandarina_7M_f6|200"
 )
+# 200 was added for mandarina_7M_f6 on 1 Dec: counting a missed W read and a
+# false call the same, both simulators have the fewest misclassified reads
+# there, and the README says so only after checking that they still do.
 SETS=(mori_f3 mori_f6 mandarina_7M_f6)
 A_T=p50T_ASM2736675v1; A_M=p50ma_ASM3026992v2
 
@@ -174,6 +178,15 @@ sim_best() {   # threshold and F1 of the best F1, over rungs up to 1000
     awk -F'\t' 'NR == 1 { for (i = 1; i <= NF; i++) h[$i] = i; next }
                 $1 <= 1000 && $h["F1"] + 0 > b { b = $h["F1"] + 0; t = $1 }
                 END { if (t != "") print t, b }' "$(sim_dir "$1" "$2" "$3")/sweep.tsv" 2>/dev/null
+}
+sim_fewest() {   # the rung with the fewest misclassified reads, over rungs up to 1000
+    # Misclassified is W reads missed plus false calls. The number of W reads
+    # simulated is the same at every rung, so the fewest misclassified is the
+    # lowest false_pos - true_W; ties go to the lower rung.
+    awk -F'\t' 'NR == 1 { for (i = 1; i <= NF; i++) h[$i] = i; next }
+                $1 <= 1000 { e = $h["false_pos"] - $h["true_W"]
+                             if (t == "" || e < b) { b = e; t = $1 } }
+                END { if (t != "") print t }' "$(sim_dir "$1" "$2" "$3")/sweep.tsv" 2>/dev/null
 }
 real_trade() {   # off-W removed per on-W lost, from rung $3 to rung $4
     awk -F'\t' -v a="$3" -v b="$4" '
@@ -291,6 +304,8 @@ for t in "${TABLES[@]}"; do
     for sim in pbsim3 badread; do
         read -r "V[bestt:${sim}:${ds}_${set}]" "V[bestf:${sim}:${ds}_${set}]" <<<"$(sim_best "${ds}" "${sim}" "${set}")"
         need "best F1 ${sim} ${ds} ${set}" "${V[bestf:${sim}:${ds}_${set}]:-}"
+        V[fewest:${sim}:${ds}_${set}]=$(sim_fewest "${ds}" "${sim}" "${set}")
+        need "fewest misclassified ${sim} ${ds} ${set}" "${V[fewest:${sim}:${ds}_${set}]}"
     done
     [[ -s "$(real_dir "${ds}" "${set}")/sweep.tsv" ]] || MISSING+=("real sweep $(real_dir "${ds}" "${set}")/sweep.tsv")
 done
@@ -446,8 +461,12 @@ claim "on the real p50ma reads the step 40 to 50 still pays (ratio at least 1) a
     "$(v step:p50ma_mori_f3:40:50) >= 1 && $(v step:p50ma_mori_f3:50:60) < 1 && $(v step:p50ma_mori_f6:40:50) >= 1 && $(v step:p50ma_mori_f6:50:60) < 1"
 claim "on the real p50T reads the mori_f3 steps pay up to the rung where PBSIM3 puts the best F1" \
     "$(v knee:p50T_mori_f3) == $(v bestt:pbsim3:p50T_mori_f3)"
-claim "on the real p50ma reads the mandarina steps keep paying well past 70" \
-    "$(v knee:p50ma_mandarina_7M_f6) > 70"
+claim "on the real p50ma reads the mandarina steps keep paying past 200" \
+    "$(v knee:p50ma_mandarina_7M_f6) > 200"
+claim "both simulators have the fewest misclassified reads for the mandarina set on p50ma at 200" \
+    "$(v fewest:pbsim3:p50ma_mandarina_7M_f6) == 200 && $(v fewest:badread:p50ma_mandarina_7M_f6) == 200"
+claim "from 70 to 200 the mandarina set loses recall and gains precision, under PBSIM3" \
+    "$(v recall:pbsim3:p50ma_mandarina_7M_f6_k200) < $(v recall:pbsim3:p50ma_mandarina_7M_f6_k70) && $(v precision:pbsim3:p50ma_mandarina_7M_f6_k200) > $(v precision:pbsim3:p50ma_mandarina_7M_f6_k70)"
 claim "badread puts the best F1 for both mori sets on p50ma at 30, and PBSIM3 does not" \
     "$(v bestt:badread:p50ma_mori_f3) == 30 && $(v bestt:badread:p50ma_mori_f6) == 30 && $(v bestt:pbsim3:p50ma_mori_f3) != 30 && $(v bestt:pbsim3:p50ma_mori_f6) != 30"
 claim "on p50ma, 30 raises recall and lowers precision against 50 for every set, under PBSIM3" \
@@ -724,10 +743,15 @@ if [[ -s "${DEL}/panel_summary.tsv" ]]; then
         grep -q "^female_specific_f${f}[[:space:]]" "${DEL}/panel_summary.tsv" \
             || die "panel_summary.tsv has no female_specific_f${f} row; the README describes it as having one"
     done
+    grep -q "^dataset[[:space:]]set[[:space:]]female_rule[[:space:]]threshold" "${DEL}/panel_summary.tsv" \
+        || die "panel_summary.tsv has no RESULTS block; rerun 16_panel_summary.sh"
+    nres=$(awk '/^dataset\tset\tfemale_rule\tthreshold/ { on = 1; next } on && !/^#/ && NF' "${DEL}/panel_summary.tsv" | wc -l)
+    (( nres == ${#CALLS[@]} )) || die "panel_summary.tsv has ${nres} result rows for ${#CALLS[@]} delivered FASTAs; rerun 16_panel_summary.sh"
     panel_para="\`panel_summary.tsv\` summarises both Illumina panels and every library in
-them, as written by 16_panel_summary.sh on $(awk -F'\t' '/^# generated/ { print substr($2, 1, 10); exit }' "${DEL}/panel_summary.tsv"). Among other things it gives
-the size of each panel's set, and the part of it each assembly places only on
-its W, under every female rule from 3 of 6 to 6 of 6.
+them, as written by 16_panel_summary.sh on $(awk -F'\t' '/^# generated/ { print substr($2, 1, 10); exit }' "${DEL}/panel_summary.tsv"). It gives the size of each panel's set,
+and the part of it each assembly places only on its W, under every female rule
+from 3 of 6 to 6 of 6, and a row for each of the ${nres} FASTA files with recall and
+precision under each simulator and the real reads called.
 "
 fi
 
@@ -861,9 +885,14 @@ against $(p1 "$(v recall:pbsim3:p50ma_mori_f3_k50)")% at $(p1 "$(v precision:pbs
 
 For the mandarina set, 70 is where F1 peaks under both simulators. 30 and 50 are
 delivered beside it to show the trade: from 70 down to 30, recall rises from
-$(p1 "$(v recall:pbsim3:p50ma_mandarina_7M_f6_k70)")% to $(p1 "$(v recall:pbsim3:p50ma_mandarina_7M_f6_k30)")% while precision falls from $(p1 "$(v precision:pbsim3:p50ma_mandarina_7M_f6_k70)")% to $(p1 "$(v precision:pbsim3:p50ma_mandarina_7M_f6_k30)")% (PBSIM3). The real
-reads would put it higher: on them every step up to $(v knee:p50ma_mandarina_7M_f6) still removes more reads off
-the assembled W than on it.
+$(p1 "$(v recall:pbsim3:p50ma_mandarina_7M_f6_k70)")% to $(p1 "$(v recall:pbsim3:p50ma_mandarina_7M_f6_k30)")% while precision falls from $(p1 "$(v precision:pbsim3:p50ma_mandarina_7M_f6_k70)")% to $(p1 "$(v precision:pbsim3:p50ma_mandarina_7M_f6_k30)")% (PBSIM3).
+200 is delivered as well, because counting a missed W read and a false call the
+same, both simulators have the fewest misclassified reads there: from 70 up to
+200, recall falls from $(p1 "$(v recall:pbsim3:p50ma_mandarina_7M_f6_k70)")% to $(p1 "$(v recall:pbsim3:p50ma_mandarina_7M_f6_k200)")% while precision rises from
+$(p1 "$(v precision:pbsim3:p50ma_mandarina_7M_f6_k70)")% to $(p1 "$(v precision:pbsim3:p50ma_mandarina_7M_f6_k200)")% (PBSIM3). F1 peaks lower because, with recall this low, it
+weighs each W read lost more heavily than each false call removed. The real
+reads would put it higher still: on them every step up to $(v knee:p50ma_mandarina_7M_f6) removes more reads
+off the assembled W than on it.
 
 ## Figures
 

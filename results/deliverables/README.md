@@ -1,6 +1,6 @@
 # Female-specific k-mers and W-linked PacBio reads
 
-2026-11-02
+2026-12-01
 
 These files identify PacBio HiFi reads from the W chromosome, using 31-mers
 present in female and absent from male Illumina resequencing. `MANIFEST.txt`
@@ -63,10 +63,10 @@ file that replaces it when this set was assembled:
 | p50ma_mandarina_W_reads.fasta | p50ma_mandarina_7M_f6_k70_W_reads.fasta | same reads and headers; the comment block that opened the old file is now in supporting/read_info/ |
 
 `panel_summary.tsv` summarises both Illumina panels and every library in them,
-as written by 16_panel_summary.sh on 2026-10-30. It gives the size of each
+as written by 16_panel_summary.sh on 2026-12-01. It gives the size of each
 panel's set, and the part of it each assembly places only on its W, under every
-female rule from 3 of 6 to 6 of 6, and a row for each of the 9 FASTA files with
-recall and precision under each simulator and the real reads called.
+female rule from 3 of 6 to 6 of 6, and a row for each of the 10 FASTA files
+with recall and precision under each simulator and the real reads called.
 
 ## Results
 
@@ -81,6 +81,7 @@ recall and precision under each simulator and the real reads called.
 | p50ma | mandarina_7M_f6 | 30 | 30.0% | 21.2% | 30.1% | 20.1% | 44,602 | 11.5% |
 | p50ma | mandarina_7M_f6 | 50 | 24.2% | 39.5% | 24.8% | 37.0% | 18,003 | 23.5% |
 | p50ma | mandarina_7M_f6 | 70 | 21.0% | 53.8% | 21.6% | 50.1% | 10,422 | 35.2% |
+| p50ma | mandarina_7M_f6 | 200 | 13.0% | 82.7% | 13.6% | 81.9% | 3,360 | 69.6% |
 
 Recall and precision come from simulated HiFi reads, generated from each
 dataset's own assembly with PBSIM3 and, separately, with badread, so the
@@ -148,9 +149,14 @@ against 85.0% at 94.4% at 50 (PBSIM3).
 
 For the mandarina set, 70 is where F1 peaks under both simulators. 30 and 50
 are delivered beside it to show the trade: from 70 down to 30, recall rises
-from 21.0% to 30.0% while precision falls from 53.8% to 21.2% (PBSIM3). The
-real reads would put it higher: on them every step up to 300 still removes more
-reads off the assembled W than on it.
+from 21.0% to 30.0% while precision falls from 53.8% to 21.2% (PBSIM3). 200 is
+delivered as well, because counting a missed W read and a false call the same,
+both simulators have the fewest misclassified reads there: from 70 up to 200,
+recall falls from 21.0% to 13.0% while precision rises from 53.8% to 82.7%
+(PBSIM3). F1 peaks lower because, with recall this low, it weighs each W read
+lost more heavily than each false call removed. The real reads would put it
+higher still: on them every step up to 300 removes more reads off the assembled
+W than on it.
 
 ## Figures
 

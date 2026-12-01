@@ -1,7 +1,7 @@
 MANIFEST
-generated 2026-11-02
+generated 2026-12-01
 
-5 pairs of k-mer tables and 9 FASTA files of called reads at the
+5 pairs of k-mer tables and 10 FASTA files of called reads at the
 top level; README.md says what each is. Figures are under figures/, and
 everything under supporting/ is there to check the rest. Each file was
 copied from the path shown beneath it. A FASTA's md5 is of the whole file;
@@ -101,8 +101,15 @@ supporting/read_ids/p50ma_mandarina_7M_f6_k70_W_reads.ids   179K  10,422 ids    
                                                        from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50ma_mandarina_7M_f6_k70_W_reads.ids
 supporting/read_info/p50ma_mandarina_7M_f6_k70_W_reads.info.txt     2K  43 lines         how that FASTA was made
                                                        from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50ma_mandarina_7M_f6_k70_W_reads.info.txt
+p50ma_mandarina_7M_f6_k200_W_reads.fasta          53M  3,360 reads      p50ma HiFi reads called at >= 200, B. mandarina set mandarina_7M_f6 (all 6 of 6 females)
+                                                       from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50ma_mandarina_7M_f6_k200_W_reads.fasta
+                                                       md5 703497203b0e256225bcfae434229e0e
+supporting/read_ids/p50ma_mandarina_7M_f6_k200_W_reads.ids    58K  3,360 ids        the same, read names only
+                                                       from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50ma_mandarina_7M_f6_k200_W_reads.ids
+supporting/read_info/p50ma_mandarina_7M_f6_k200_W_reads.info.txt     2K  43 lines         how that FASTA was made
+                                                       from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50ma_mandarina_7M_f6_k200_W_reads.info.txt
 
-figures/fig_accuracy_mandarina_7M_f6.png         113K  drawn by plot_accuracy.py; its command is in figures/inputs.txt
+figures/fig_accuracy_mandarina_7M_f6.png         114K  drawn by plot_accuracy.py; its command is in figures/inputs.txt
 figures/fig_accuracy_mandarina_7M_f6_clean.png   106K  drawn by plot_accuracy.py; its command is in figures/inputs.txt
 figures/fig_accuracy_mori_f3.png                 168K  drawn by plot_accuracy.py; its command is in figures/inputs.txt
 figures/fig_accuracy_mori_f3_clean.png           160K  drawn by plot_accuracy.py; its command is in figures/inputs.txt
@@ -112,13 +119,13 @@ figures/fig_kmer_placement.png                    95K  drawn by plot_placement.p
 figures/fig_pipeline_mandarina_7M_f6.png         187K  drawn by plot_pipeline.py; its command is in figures/inputs.txt
 figures/fig_pipeline_mori_f3.png                 185K  drawn by plot_pipeline.py; its command is in figures/inputs.txt
 figures/fig_pipeline_mori_f6.png                 185K  drawn by plot_pipeline.py; its command is in figures/inputs.txt
-figures/fig_threshold_real_mandarina_7M_f6.png   237K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_real_mandarina_7M_f6.png   239K  drawn by plot_threshold.py; its command is in figures/inputs.txt
 figures/fig_threshold_real_mandarina_7M_f6_clean.png   224K  drawn by plot_threshold.py; its command is in figures/inputs.txt
 figures/fig_threshold_real_mori_f3.png           353K  drawn by plot_threshold.py; its command is in figures/inputs.txt
 figures/fig_threshold_real_mori_f3_clean.png     344K  drawn by plot_threshold.py; its command is in figures/inputs.txt
 figures/fig_threshold_real_mori_f6.png           363K  drawn by plot_threshold.py; its command is in figures/inputs.txt
 figures/fig_threshold_real_mori_f6_clean.png     348K  drawn by plot_threshold.py; its command is in figures/inputs.txt
-figures/fig_threshold_sim_mandarina_7M_f6.png    391K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_sim_mandarina_7M_f6.png    394K  drawn by plot_threshold.py; its command is in figures/inputs.txt
 figures/fig_threshold_sim_mandarina_7M_f6_clean.png   388K  drawn by plot_threshold.py; its command is in figures/inputs.txt
 figures/fig_threshold_sim_mori_f3.png            663K  drawn by plot_threshold.py; its command is in figures/inputs.txt
 figures/fig_threshold_sim_mori_f3_clean.png      623K  drawn by plot_threshold.py; its command is in figures/inputs.txt
@@ -140,7 +147,7 @@ figures/fig_threshold_real_mori_f3.pdf            30K  drawn by plot_threshold.p
 figures/fig_threshold_real_mori_f3_clean.pdf      25K  drawn by plot_threshold.py; its command is in figures/inputs.txt
 figures/fig_threshold_real_mori_f6.pdf            30K  drawn by plot_threshold.py; its command is in figures/inputs.txt
 figures/fig_threshold_real_mori_f6_clean.pdf      25K  drawn by plot_threshold.py; its command is in figures/inputs.txt
-figures/fig_threshold_sim_mandarina_7M_f6.pdf     31K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_sim_mandarina_7M_f6.pdf     32K  drawn by plot_threshold.py; its command is in figures/inputs.txt
 figures/fig_threshold_sim_mandarina_7M_f6_clean.pdf    26K  drawn by plot_threshold.py; its command is in figures/inputs.txt
 figures/fig_threshold_sim_mori_f3.pdf             44K  drawn by plot_threshold.py; its command is in figures/inputs.txt
 figures/fig_threshold_sim_mori_f3_clean.pdf       34K  drawn by plot_threshold.py; its command is in figures/inputs.txt
@@ -158,6 +165,6 @@ supporting/mori_panel.csv                        380B  17 libraries     the B. m
                                                        from /scratch/y344n359/Bombyx_W_kmer/Kmer/meta/mori_trait.csv
 supporting/mandarina_panel.csv                   295B  13 libraries     the B. mandarina panel as used, with called sex
                                                        from /scratch/y344n359/Bombyx_W_kmer/Kmer/meta/mandarina_trait.csv
-panel_summary.tsv                                  7K  77 lines         both panels summarised, with per-library detail; written by 16_panel_summary.sh
+panel_summary.tsv                                  7K  78 lines         both panels summarised, with per-library detail; written by 16_panel_summary.sh
                                                        from /scratch/y344n359/Bombyx_W_kmer/Deliverables/panel_summary.tsv
 supporting/indexcov/                                -  55 files         indexcov coverage plots across each panel

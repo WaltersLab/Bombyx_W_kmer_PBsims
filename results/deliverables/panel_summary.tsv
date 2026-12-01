@@ -1,5 +1,5 @@
 # Illumina panels: summary and per-library detail
-# generated	2026-10-30T10:11:38-05:00
+# generated	2026-12-01T12:11:15-06:00
 #
 # Per-library k-mer counts are distinct 31-mers in that library at
 # >= 4 observations, the same minimum the criteria used, counted with
@@ -110,3 +110,4 @@ p50ma	mori_f6	all 6 of 6 females	50	80.9	96.3	82.0	97.3	14774	13965	94.5
 p50ma	mandarina_7M_f6	all 6 of 6 females	30	30.0	21.2	30.1	20.1	44602	5147	11.5
 p50ma	mandarina_7M_f6	all 6 of 6 females	50	24.2	39.5	24.8	37.0	18003	4224	23.5
 p50ma	mandarina_7M_f6	all 6 of 6 females	70	21.0	53.8	21.6	50.1	10422	3670	35.2
+p50ma	mandarina_7M_f6	all 6 of 6 females	200	13.0	82.7	13.6	81.9	3360	2340	69.6
