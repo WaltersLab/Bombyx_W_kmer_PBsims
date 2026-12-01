@@ -262,22 +262,38 @@ def style(ax, title=None, xlabel=None, ylabel=None):
         ax.set_ylabel(ylabel, fontsize=9, color=INK2)
 
 
-def panel_retention(ax, thr, called, hit, miss, colour, title, hit_label, marks):
+# Legend wording, in the terms the write-up uses (Jamie, 29 Oct). Changed on
+# 2 Nov from "called", "on the assembled W" / "truly from the W", "elsewhere",
+# "none left, exactly zero", "on-W reads kept, relative to 20" and "called
+# reads on the assembled W". Every read in the bottom real-read panel has
+# already been classified W, so its labels no longer say "called"; the caption
+# says it once for the whole panel.
+LABELS = {
+    "real": {"called": "Total classified W", "hit": "Aligned to W",
+             "miss": "Aligned off W", "zero": "Zero reads",
+             "keep": "W aligned, relative to {first}", "agree": "Aligned to W"},
+    "sim":  {"called": "Total classified W", "hit": "True W",
+             "miss": "Not W", "zero": "Zero reads",
+             "recall": "Recall", "precision": "Precision"},
+}
+
+
+def panel_retention(ax, thr, called, hit, miss, colour, title, lab, marks):
     # A log axis cannot show zero, so a series reaching zero simply stops and
     # reads as missing data, when for the off-target series it means none left,
     # the best possible outcome. Zeros are drawn at a floor as hollow markers.
     pos = [v for v in called + hit + miss if v > 0]
     floor = max(min(pos) / 3.0, 0.3) if pos else 0.3
 
-    ax.plot(thr, called, fmt("o"), color=colour, lw=1.8, ms=4, label="called")
+    ax.plot(thr, called, fmt("o"), color=colour, lw=1.8, ms=4, label=lab["called"])
     ax.plot(thr, hit, fmt("s"), color=colour, lw=1.4, ms=3.5, alpha=0.5,
-            label=hit_label)
+            label=lab["hit"])
     ax.plot(thr, [v if v > 0 else floor for v in miss], fmt("^"),
-            color=GREY, lw=1.4, ms=3.5, label="elsewhere")
+            color=GREY, lw=1.4, ms=3.5, label=lab["miss"])
     zx = [t for t, v in zip(thr, miss) if v == 0]
     if zx:
         ax.plot(zx, [floor] * len(zx), "^", mfc="white", mec=GREY, mew=1.2,
-                ms=5.5, ls="none", label="none left, exactly zero")
+                ms=5.5, ls="none", label=lab["zero"])
     ax.set_xscale("log")
     ax.set_yscale("log")
     # Decade ticks only. The default fills the gaps with 2x10^3, 6x10^3 and so
@@ -364,11 +380,11 @@ def panel_trade(ax, steps, colour, title, ylabel, marks):
     ax.grid(False, axis="x")
 
 
-def panel_accuracy(ax, thr, rec, prec, colour, title, marks):
+def panel_accuracy(ax, thr, rec, prec, colour, title, marks, lab):
     ax.plot(thr, [100 * v for v in rec], fmt("o"), color=colour, lw=1.8, ms=4,
-            label="recall")
+            label=lab["recall"])
     ax.plot(thr, [100 * v for v in prec], fmt("s"), color=GREY, lw=1.6, ms=3.5,
-            label="precision")
+            label=lab["precision"])
     ax.set_xscale("log")
     ax.set_ylim(0, 102)
     for m in marks:
@@ -376,7 +392,7 @@ def panel_accuracy(ax, thr, rec, prec, colour, title, marks):
     style(ax, title, "minimum matching 31-mers", "per cent")
 
 
-def panel_agreement(ax, thr, called, hit, colour, title, marks):
+def panel_agreement(ax, thr, called, hit, colour, title, marks, lab):
     """The real-data counterpart of panel_accuracy.
 
     Neither curve is recall or precision and neither is labelled as such. We do
@@ -391,9 +407,9 @@ def panel_agreement(ax, thr, called, hit, colour, title, marks):
     base = hit[0] if hit and hit[0] else 1
     keep = [100 * h / base for h in hit]
     ax.plot(thr, keep, fmt("o"), color=colour, lw=1.8, ms=4,
-            label=f"on-W reads kept, relative to {thr[0]}")
+            label=lab["keep"].format(first=thr[0]))
     ax.plot(thr, agree, fmt("s"), color=GREY, lw=1.6, ms=3.5,
-            label="called reads on the assembled W")
+            label=lab["agree"])
     ax.set_xscale("log")
     ax.set_ylim(0, 102)
     for m in marks:
@@ -479,17 +495,16 @@ def main():
         mk = [] if args.clean else marks.get(label.split()[0], [CHOSEN] if not marks else [])
         steps = trade(thr, hit, miss)
 
-        hit_label = "on the assembled W" if args.kind == "real" \
-            else "truly from the W"
+        lab = LABELS[args.kind]
         panel_retention(axes[0][j], thr, called, hit, miss, colour, label,
-                        hit_label, mk)
+                        lab, mk)
         ylab = "off-W removed per on-W lost" if args.kind == "real" \
             else "false positives removed per true W lost"
         panel_trade(axes[1][j], steps, colour, "", ylab if j == 0 else "", mk)
         if args.kind == "sim":
-            panel_accuracy(axes[2][j], thr, rec, prec, colour, "", mk)
+            panel_accuracy(axes[2][j], thr, rec, prec, colour, "", mk, lab)
         else:
-            panel_agreement(axes[2][j], thr, called, hit, colour, "", mk)
+            panel_agreement(axes[2][j], thr, called, hit, colour, "", mk, lab)
 
     for i in range(nrow):
         row_legend(grid[i][ncol], axes[i], 8)

@@ -1,5 +1,5 @@
 MANIFEST
-generated 2026-10-30
+generated 2026-11-02
 
 5 pairs of k-mer tables and 9 FASTA files of called reads at the
 top level; README.md says what each is. Figures are under figures/, and
@@ -112,18 +112,18 @@ figures/fig_kmer_placement.png                    95K  drawn by plot_placement.p
 figures/fig_pipeline_mandarina_7M_f6.png         187K  drawn by plot_pipeline.py; its command is in figures/inputs.txt
 figures/fig_pipeline_mori_f3.png                 185K  drawn by plot_pipeline.py; its command is in figures/inputs.txt
 figures/fig_pipeline_mori_f6.png                 185K  drawn by plot_pipeline.py; its command is in figures/inputs.txt
-figures/fig_threshold_real_mandarina_7M_f6.png   241K  drawn by plot_threshold.py; its command is in figures/inputs.txt
-figures/fig_threshold_real_mandarina_7M_f6_clean.png   234K  drawn by plot_threshold.py; its command is in figures/inputs.txt
-figures/fig_threshold_real_mori_f3.png           305K  drawn by plot_threshold.py; its command is in figures/inputs.txt
-figures/fig_threshold_real_mori_f3_clean.png     345K  drawn by plot_threshold.py; its command is in figures/inputs.txt
-figures/fig_threshold_real_mori_f6.png           370K  drawn by plot_threshold.py; its command is in figures/inputs.txt
-figures/fig_threshold_real_mori_f6_clean.png     356K  drawn by plot_threshold.py; its command is in figures/inputs.txt
-figures/fig_threshold_sim_mandarina_7M_f6.png    397K  drawn by plot_threshold.py; its command is in figures/inputs.txt
-figures/fig_threshold_sim_mandarina_7M_f6_clean.png   393K  drawn by plot_threshold.py; its command is in figures/inputs.txt
-figures/fig_threshold_sim_mori_f3.png            673K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_real_mandarina_7M_f6.png   237K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_real_mandarina_7M_f6_clean.png   224K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_real_mori_f3.png           353K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_real_mori_f3_clean.png     344K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_real_mori_f6.png           363K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_real_mori_f6_clean.png     348K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_sim_mandarina_7M_f6.png    391K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_sim_mandarina_7M_f6_clean.png   388K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_sim_mori_f3.png            663K  drawn by plot_threshold.py; its command is in figures/inputs.txt
 figures/fig_threshold_sim_mori_f3_clean.png      623K  drawn by plot_threshold.py; its command is in figures/inputs.txt
-figures/fig_threshold_sim_mori_f6.png            677K  drawn by plot_threshold.py; its command is in figures/inputs.txt
-figures/fig_threshold_sim_mori_f6_clean.png      624K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_sim_mori_f6.png            667K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_sim_mori_f6_clean.png      625K  drawn by plot_threshold.py; its command is in figures/inputs.txt
 figures/fig_accuracy_mandarina_7M_f6.pdf          17K  drawn by plot_accuracy.py; its command is in figures/inputs.txt
 figures/fig_accuracy_mandarina_7M_f6_clean.pdf    15K  drawn by plot_accuracy.py; its command is in figures/inputs.txt
 figures/fig_accuracy_mori_f3.pdf                  18K  drawn by plot_accuracy.py; its command is in figures/inputs.txt
@@ -136,15 +136,15 @@ figures/fig_pipeline_mori_f3.pdf                  34K  drawn by plot_pipeline.py
 figures/fig_pipeline_mori_f6.pdf                  34K  drawn by plot_pipeline.py; its command is in figures/inputs.txt
 figures/fig_threshold_real_mandarina_7M_f6.pdf    24K  drawn by plot_threshold.py; its command is in figures/inputs.txt
 figures/fig_threshold_real_mandarina_7M_f6_clean.pdf    21K  drawn by plot_threshold.py; its command is in figures/inputs.txt
-figures/fig_threshold_real_mori_f3.pdf            29K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_real_mori_f3.pdf            30K  drawn by plot_threshold.py; its command is in figures/inputs.txt
 figures/fig_threshold_real_mori_f3_clean.pdf      25K  drawn by plot_threshold.py; its command is in figures/inputs.txt
 figures/fig_threshold_real_mori_f6.pdf            30K  drawn by plot_threshold.py; its command is in figures/inputs.txt
 figures/fig_threshold_real_mori_f6_clean.pdf      25K  drawn by plot_threshold.py; its command is in figures/inputs.txt
 figures/fig_threshold_sim_mandarina_7M_f6.pdf     31K  drawn by plot_threshold.py; its command is in figures/inputs.txt
 figures/fig_threshold_sim_mandarina_7M_f6_clean.pdf    26K  drawn by plot_threshold.py; its command is in figures/inputs.txt
-figures/fig_threshold_sim_mori_f3.pdf             43K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_sim_mori_f3.pdf             44K  drawn by plot_threshold.py; its command is in figures/inputs.txt
 figures/fig_threshold_sim_mori_f3_clean.pdf       34K  drawn by plot_threshold.py; its command is in figures/inputs.txt
-figures/fig_threshold_sim_mori_f6.pdf             43K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_sim_mori_f6.pdf             44K  drawn by plot_threshold.py; its command is in figures/inputs.txt
 figures/fig_threshold_sim_mori_f6_clean.pdf       34K  drawn by plot_threshold.py; its command is in figures/inputs.txt
 figures/captions.md                                2K  the captions, kept off the images
 figures/inputs.txt                                14K  every figure command, with the files it read

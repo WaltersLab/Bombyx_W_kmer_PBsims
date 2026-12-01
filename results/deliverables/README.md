@@ -1,6 +1,6 @@
 # Female-specific k-mers and W-linked PacBio reads
 
-2026-10-30
+2026-11-02
 
 These files identify PacBio HiFi reads from the W chromosome, using 31-mers
 present in female and absent from male Illumina resequencing. `MANIFEST.txt`
