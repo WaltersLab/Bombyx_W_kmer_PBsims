@@ -1,6 +1,6 @@
 # Female-specific k-mers and W-linked PacBio reads
 
-2026-12-01
+2026-12-07
 
 These files identify PacBio HiFi reads from the W chromosome, using 31-mers
 present in female and absent from male Illumina resequencing. `MANIFEST.txt`
@@ -63,9 +63,9 @@ file that replaces it when this set was assembled:
 | p50ma_mandarina_W_reads.fasta | p50ma_mandarina_7M_f6_k70_W_reads.fasta | same reads and headers; the comment block that opened the old file is now in supporting/read_info/ |
 
 `panel_summary.tsv` summarises both Illumina panels and every library in them,
-as written by 16_panel_summary.sh on 2026-12-01. It gives the size of each
+as written by 16_panel_summary.sh on 2026-12-07. It gives the size of each
 panel's set, and the part of it each assembly places only on its W, under every
-female rule from 3 of 6 to 6 of 6, and a row for each of the 10 FASTA files
+female rule from 3 of 6 to 6 of 6, and a row for each of the 11 FASTA files
 with recall and precision under each simulator and the real reads called.
 
 ## Results
@@ -73,6 +73,7 @@ with recall and precision under each simulator and the real reads called.
 | reads | set | threshold | recall, PBSIM3 | precision, PBSIM3 | recall, badread | precision, badread | real reads called | on the assembled W |
 |---|---|---|---|---|---|---|---|---|
 | p50T | mori_f3 | 50 | 99.4% | 97.8% | 99.6% | 99.3% | 16,271 | 87.5% |
+| p50T | mori_f3 | 70 | 99.2% | 99.5% | 99.4% | 99.7% | 16,153 | 88.0% |
 | p50ma | mori_f3 | 30 | 91.0% | 84.2% | 91.5% | 92.8% | 18,736 | 83.6% |
 | p50ma | mori_f3 | 50 | 85.0% | 94.4% | 85.9% | 96.2% | 15,865 | 92.4% |
 | p50T | mori_f6 | 50 | 98.7% | 98.8% | 98.7% | 99.5% | 16,138 | 87.9% |
@@ -95,7 +96,12 @@ a false call.
 The real reads carry no such record. The last column is the share of called
 reads whose primary alignment lands on the assembled W, which is agreement with
 an incomplete assembly rather than accuracy: a real W read from a part of the W
-that was never assembled lands somewhere else.
+that was never assembled lands somewhere else. Taking those W-aligned reads as
+the W reads anyway, the real reads can be scored the way the simulated ones
+are, and `results/threshold_table.md` in the repository does so: of all the
+reads, 14,457 of 1,708,715 in p50T and 17,319 of 2,595,047 in p50ma have their
+primary alignment on the assembled W (`supporting/W_truth.tsv`), counted with
+the same alignment the calls were checked against.
 
 ## What the results show
 
@@ -124,39 +130,42 @@ populations, which the panel's mitochondrial sequence can test.
 A read is called W-linked when at least the threshold number of its 31-mers are
 in the set. There is no fraction and no length term, so the rule does not
 depend on read length. Raising the threshold trades recall for precision, and
-the two simulators do not put the best balance in the same place, so the p50ma
-calls are delivered at more than one threshold and the table shows what each
-one costs.
+every threshold tested is scored, on both simulators and on the real reads, in
+`results/threshold_table.md` in the repository.
 
-50 is used for every set. It was chosen for the mori sets on the real reads,
-before the simulations existed, by asking how many reads off the assembled W
-each step up the ladder removes for every read on the W that it loses. A step
-is worth taking while that ratio is above 1. On the first ladder, of 20, 50,
-100 and up, the step from 50 to 100 gave 0.30 on p50ma and 2.41 on p50T.
+The write-up uses mori_f3 at 70 on p50T and at 50 on p50ma, and those are the
+thresholds the figures mark. On p50T, PBSIM3 puts both its best F1 and its
+fewest misclassified reads (W reads missed plus false calls) at 70, and on the
+real reads every step up to 70 removes more reads off the assembled W than on
+it; badread puts its best F1 lower, at 60. From 50 to 70 the p50T calls go from
+99.4% recall at 97.8% precision to 99.2% at 99.5% (PBSIM3). On p50ma, PBSIM3
+puts both at 50 and badread its best F1 at 30, and the real reads side with
+PBSIM3: from 40 to 50 each on-W read lost still removes 1.51 off-W reads, and
+from 50 to 60 only 0.57.
 
-The real-read sweeps now share the simulated rungs, and they put 50 exactly
-where the trade turns on p50ma: from 40 to 50 each on-W read lost still removes
-1.51 off-W reads for mori_f3 and 1.01 for mori_f6, and from 50 to 60 only 0.57
-and 0.24. On p50T the steps keep paying up to 70 for mori_f3 and 60 for
-mori_f6, so by this measure alone p50T would take a higher threshold, and
-PBSIM3 agrees: its best F1 on p50T is 0.993 at 70, against 0.986 at 50. The
-difference at 50 is small, and 50 is kept for both datasets.
+The other thresholds are delivered for comparison. 50 on p50T was the first
+choice, made on the real reads before the simulations existed: on the first
+ladder, of 20, 50, 100 and up, the step from 50 to 100 still removed 2.41 reads
+off the W for every read on it lost on p50T, against 0.30 on p50ma. 30 is
+delivered on p50ma because badread puts the best F1 for both mori sets there,
+while PBSIM3 puts it at 50 for mori_f3 and 40 for mori_f6. At 30 the mori_f3
+calls recover 91.0% of the simulated W reads at 84.2% precision, against 85.0%
+at 94.4% at 50 (PBSIM3). mori_f6 is delivered at 50 on p50T and at 30 and 50 on
+p50ma; its figures mark 70 and 50 like mori_f3's, so the two sets can be
+compared at the thresholds the write-up uses. On the real reads the mori_f6
+steps pay up to 60 on p50T, and from 40 to 50 on p50ma they still remove 1.01
+off-W reads per on-W read lost, from 50 to 60 only 0.24.
 
-30 is added for the mori sets on p50ma because badread puts their best F1
-there, while PBSIM3 puts it at 50 for mori_f3 and 40 for mori_f6. At 30 the
-mori_f3 calls recover 91.0% of the simulated W reads at 84.2% precision,
-against 85.0% at 94.4% at 50 (PBSIM3).
-
-For the mandarina set, 70 is where F1 peaks under both simulators. 30 and 50
-are delivered beside it to show the trade: from 70 down to 30, recall rises
-from 21.0% to 30.0% while precision falls from 53.8% to 21.2% (PBSIM3). 200 is
-delivered as well, because counting a missed W read and a false call the same,
-both simulators have the fewest misclassified reads there: from 70 up to 200,
-recall falls from 21.0% to 13.0% while precision rises from 53.8% to 82.7%
-(PBSIM3). F1 peaks lower because, with recall this low, it weighs each W read
-lost more heavily than each false call removed. The real reads would put it
-higher still: on them every step up to 300 removes more reads off the assembled
-W than on it.
+For the mandarina set, 70 is where F1 peaks under both simulators, and it is
+the threshold its figures mark. 30 and 50 are delivered beside it to show the
+trade: from 70 down to 30, recall rises from 21.0% to 30.0% while precision
+falls from 53.8% to 21.2% (PBSIM3). 200 is delivered as well, because counting
+a missed W read and a false call the same, both simulators have the fewest
+misclassified reads there: from 70 up to 200, recall falls from 21.0% to 13.0%
+while precision rises from 53.8% to 82.7% (PBSIM3). F1 peaks lower because,
+with recall this low, it weighs each W read lost more heavily than each false
+call removed. The real reads would put it higher still: on them every step up
+to 300 removes more reads off the assembled W than on it.
 
 ## Figures
 
@@ -169,12 +178,14 @@ rung.
 
 Blue is p50T and orange is p50ma throughout. Each of the first four figures is
 drawn once per k-mer set, and its file name ends in the set: mori_f3, mori_f6
-or mandarina_7M_f6. Dashed vertical lines mark the thresholds that set was
-delivered at.
+or mandarina_7M_f6. Dashed vertical lines mark the threshold the write-up uses:
+70 for p50T and 50 for p50ma with the *B. mori* sets, and 70 for the *B.
+mandarina* set. Calls are also delivered at other thresholds; README.md lists
+them.
 
 fig_threshold_real, fig_threshold_sim and fig_accuracy each come a second time
 with _clean at the end of the name: the same curves without point markers and
-without the delivered thresholds marked, so no bar is singled out either. The
+without the selected threshold marked, so no bar is singled out either. The
 hollow markers for exact zeros stay, because without them a zero on a log axis
 reads as a small count, and so do the u50 lines.
 
@@ -185,21 +196,23 @@ In a ZW system, sequence present in females and absent from males is W-linked,
 so the female-specific set is the W set by construction.
 
 **fig_threshold_real.** Threshold calibration on the real HiFi reads, one
-column per dataset. Top, reads retained as the threshold rises, split by where
-they aligned. Middle, off-W reads removed for every on-W read lost at each
-step, with break-even marked; the coloured bars are the steps that end on a
-delivered threshold. Bottom, agreement with the assembled W, and how much of
-the on-W set each threshold keeps relative to the lowest rung. Neither bottom
-curve is recall or precision: on real reads there is no truth to measure
-against, only an assembly known to be incomplete.
+column per dataset. Top, reads classified W as the threshold rises, split by
+where their primary alignment is. Middle, reads aligned off the W removed for
+every W-aligned read lost at each step, with break-even marked; the coloured
+bar is the step that ends on the selected threshold. Bottom, recall and
+precision, with the reads whose primary alignment is on the assembled W taken
+as the W reads: recall is the W-aligned reads classified W over all 14,457 such
+reads in p50T or 17,319 in p50ma, and precision the share of reads classified W
+that align to the W. W reads from parts of the W the assembly lacks align
+elsewhere, so both are measured against an incomplete assembly.
 
 **fig_threshold_sim.** The same set applied to simulated HiFi reads, where the
 origin of every read is known, for each dataset under both simulators. Top,
 reads called as the threshold rises, split into those truly from the W and
 those from elsewhere; hollow markers are exact zeros, which a log axis cannot
 otherwise show. Middle, false positives removed for every true W read lost; the
-infinity bars are steps that cost no W read at all. Bottom, recall and
-precision.
+infinity bars are steps that cost no W read at all, and the coloured bar is the
+step that ends on the selected threshold. Bottom, recall and precision.
 
 **fig_accuracy.** Recall, in the dataset's colour, and precision, in grey,
 against known read origin on the PBSIM3 reads, with the u50 criterion on the

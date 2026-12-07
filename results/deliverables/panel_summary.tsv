@@ -1,5 +1,5 @@
 # Illumina panels: summary and per-library detail
-# generated	2026-12-01T12:11:15-06:00
+# generated	2026-12-07T11:02:59-06:00
 #
 # Per-library k-mer counts are distinct 31-mers in that library at
 # >= 4 observations, the same minimum the criteria used, counted with
@@ -102,6 +102,7 @@ mandarina	SRR6111383	X	M	1.1569	26.06	7092	Bombyx mandarina	462010807	was_unknow
 # agreement with an incomplete assembly rather than accuracy.
 dataset	set	female_rule	threshold	recall_pbsim3_pct	precision_pbsim3_pct	recall_badread_pct	precision_badread_pct	real_reads_called	real_reads_on_assembled_W	real_on_assembled_W_pct
 p50T	mori_f3	at least 3 of 6 females	50	99.4	97.8	99.6	99.3	16271	14238	87.5
+p50T	mori_f3	at least 3 of 6 females	70	99.2	99.5	99.4	99.7	16153	14215	88.0
 p50ma	mori_f3	at least 3 of 6 females	30	91.0	84.2	91.5	92.8	18736	15672	83.6
 p50ma	mori_f3	at least 3 of 6 females	50	85.0	94.4	85.9	96.2	15865	14657	92.4
 p50T	mori_f6	all 6 of 6 females	50	98.7	98.8	98.7	99.5	16138	14181	87.9

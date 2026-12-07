@@ -1,7 +1,7 @@
 MANIFEST
-generated 2026-12-01
+generated 2026-12-07
 
-5 pairs of k-mer tables and 10 FASTA files of called reads at the
+5 pairs of k-mer tables and 11 FASTA files of called reads at the
 top level; README.md says what each is. Figures are under figures/, and
 everything under supporting/ is there to check the rest. Each file was
 copied from the path shown beneath it. A FASTA's md5 is of the whole file;
@@ -45,6 +45,13 @@ supporting/read_ids/p50T_mori_f3_k50_W_reads.ids   307K  16,271 ids       the sa
                                                        from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50T_mori_f3_k50_W_reads.ids
 supporting/read_info/p50T_mori_f3_k50_W_reads.info.txt     2K  47 lines         how that FASTA was made
                                                        from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50T_mori_f3_k50_W_reads.info.txt
+p50T_mori_f3_k70_W_reads.fasta                   243M  16,153 reads     p50T HiFi reads called at >= 70, B. mori set mori_f3 (at least 3 of 6 females)
+                                                       from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50T_mori_f3_k70_W_reads.fasta
+                                                       md5 3dac1d7e6d3da8d581f33e078ddb727a
+supporting/read_ids/p50T_mori_f3_k70_W_reads.ids   305K  16,153 ids       the same, read names only
+                                                       from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50T_mori_f3_k70_W_reads.ids
+supporting/read_info/p50T_mori_f3_k70_W_reads.info.txt     2K  47 lines         how that FASTA was made
+                                                       from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50T_mori_f3_k70_W_reads.info.txt
 p50ma_mori_f3_k30_W_reads.fasta                  283M  18,736 reads     p50ma HiFi reads called at >= 30, B. mori set mori_f3 (at least 3 of 6 females)
                                                        from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50ma_mori_f3_k30_W_reads.fasta
                                                        md5 89dbfa4b87c7a66d2889b88f039c8394
@@ -109,28 +116,28 @@ supporting/read_ids/p50ma_mandarina_7M_f6_k200_W_reads.ids    58K  3,360 ids    
 supporting/read_info/p50ma_mandarina_7M_f6_k200_W_reads.info.txt     2K  43 lines         how that FASTA was made
                                                        from /scratch/y344n359/Bombyx_W_chromosome/Deliverables/p50ma_mandarina_7M_f6_k200_W_reads.info.txt
 
-figures/fig_accuracy_mandarina_7M_f6.png         114K  drawn by plot_accuracy.py; its command is in figures/inputs.txt
+figures/fig_accuracy_mandarina_7M_f6.png         110K  drawn by plot_accuracy.py; its command is in figures/inputs.txt
 figures/fig_accuracy_mandarina_7M_f6_clean.png   106K  drawn by plot_accuracy.py; its command is in figures/inputs.txt
-figures/fig_accuracy_mori_f3.png                 168K  drawn by plot_accuracy.py; its command is in figures/inputs.txt
+figures/fig_accuracy_mori_f3.png                 166K  drawn by plot_accuracy.py; its command is in figures/inputs.txt
 figures/fig_accuracy_mori_f3_clean.png           160K  drawn by plot_accuracy.py; its command is in figures/inputs.txt
-figures/fig_accuracy_mori_f6.png                 168K  drawn by plot_accuracy.py; its command is in figures/inputs.txt
+figures/fig_accuracy_mori_f6.png                 166K  drawn by plot_accuracy.py; its command is in figures/inputs.txt
 figures/fig_accuracy_mori_f6_clean.png           159K  drawn by plot_accuracy.py; its command is in figures/inputs.txt
 figures/fig_kmer_placement.png                    95K  drawn by plot_placement.py; its command is in figures/inputs.txt
 figures/fig_pipeline_mandarina_7M_f6.png         187K  drawn by plot_pipeline.py; its command is in figures/inputs.txt
 figures/fig_pipeline_mori_f3.png                 185K  drawn by plot_pipeline.py; its command is in figures/inputs.txt
 figures/fig_pipeline_mori_f6.png                 185K  drawn by plot_pipeline.py; its command is in figures/inputs.txt
-figures/fig_threshold_real_mandarina_7M_f6.png   239K  drawn by plot_threshold.py; its command is in figures/inputs.txt
-figures/fig_threshold_real_mandarina_7M_f6_clean.png   224K  drawn by plot_threshold.py; its command is in figures/inputs.txt
-figures/fig_threshold_real_mori_f3.png           353K  drawn by plot_threshold.py; its command is in figures/inputs.txt
-figures/fig_threshold_real_mori_f3_clean.png     344K  drawn by plot_threshold.py; its command is in figures/inputs.txt
-figures/fig_threshold_real_mori_f6.png           363K  drawn by plot_threshold.py; its command is in figures/inputs.txt
-figures/fig_threshold_real_mori_f6_clean.png     348K  drawn by plot_threshold.py; its command is in figures/inputs.txt
-figures/fig_threshold_sim_mandarina_7M_f6.png    394K  drawn by plot_threshold.py; its command is in figures/inputs.txt
-figures/fig_threshold_sim_mandarina_7M_f6_clean.png   388K  drawn by plot_threshold.py; its command is in figures/inputs.txt
-figures/fig_threshold_sim_mori_f3.png            663K  drawn by plot_threshold.py; its command is in figures/inputs.txt
-figures/fig_threshold_sim_mori_f3_clean.png      623K  drawn by plot_threshold.py; its command is in figures/inputs.txt
-figures/fig_threshold_sim_mori_f6.png            667K  drawn by plot_threshold.py; its command is in figures/inputs.txt
-figures/fig_threshold_sim_mori_f6_clean.png      625K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_real_mandarina_7M_f6.png   211K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_real_mandarina_7M_f6_clean.png   208K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_real_mori_f3.png           330K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_real_mori_f3_clean.png     324K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_real_mori_f6.png           341K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_real_mori_f6_clean.png     324K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_sim_mandarina_7M_f6.png    374K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_sim_mandarina_7M_f6_clean.png   379K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_sim_mori_f3.png            647K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_sim_mori_f3_clean.png      609K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_sim_mori_f6.png            655K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_sim_mori_f6_clean.png      609K  drawn by plot_threshold.py; its command is in figures/inputs.txt
 figures/fig_accuracy_mandarina_7M_f6.pdf          17K  drawn by plot_accuracy.py; its command is in figures/inputs.txt
 figures/fig_accuracy_mandarina_7M_f6_clean.pdf    15K  drawn by plot_accuracy.py; its command is in figures/inputs.txt
 figures/fig_accuracy_mori_f3.pdf                  18K  drawn by plot_accuracy.py; its command is in figures/inputs.txt
@@ -141,22 +148,24 @@ figures/fig_kmer_placement.pdf                    16K  drawn by plot_placement.p
 figures/fig_pipeline_mandarina_7M_f6.pdf          34K  drawn by plot_pipeline.py; its command is in figures/inputs.txt
 figures/fig_pipeline_mori_f3.pdf                  34K  drawn by plot_pipeline.py; its command is in figures/inputs.txt
 figures/fig_pipeline_mori_f6.pdf                  34K  drawn by plot_pipeline.py; its command is in figures/inputs.txt
-figures/fig_threshold_real_mandarina_7M_f6.pdf    24K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_real_mandarina_7M_f6.pdf    23K  drawn by plot_threshold.py; its command is in figures/inputs.txt
 figures/fig_threshold_real_mandarina_7M_f6_clean.pdf    21K  drawn by plot_threshold.py; its command is in figures/inputs.txt
-figures/fig_threshold_real_mori_f3.pdf            30K  drawn by plot_threshold.py; its command is in figures/inputs.txt
-figures/fig_threshold_real_mori_f3_clean.pdf      25K  drawn by plot_threshold.py; its command is in figures/inputs.txt
-figures/fig_threshold_real_mori_f6.pdf            30K  drawn by plot_threshold.py; its command is in figures/inputs.txt
-figures/fig_threshold_real_mori_f6_clean.pdf      25K  drawn by plot_threshold.py; its command is in figures/inputs.txt
-figures/fig_threshold_sim_mandarina_7M_f6.pdf     32K  drawn by plot_threshold.py; its command is in figures/inputs.txt
-figures/fig_threshold_sim_mandarina_7M_f6_clean.pdf    26K  drawn by plot_threshold.py; its command is in figures/inputs.txt
-figures/fig_threshold_sim_mori_f3.pdf             44K  drawn by plot_threshold.py; its command is in figures/inputs.txt
-figures/fig_threshold_sim_mori_f3_clean.pdf       34K  drawn by plot_threshold.py; its command is in figures/inputs.txt
-figures/fig_threshold_sim_mori_f6.pdf             44K  drawn by plot_threshold.py; its command is in figures/inputs.txt
-figures/fig_threshold_sim_mori_f6_clean.pdf       34K  drawn by plot_threshold.py; its command is in figures/inputs.txt
-figures/captions.md                                2K  the captions, kept off the images
-figures/inputs.txt                                14K  every figure command, with the files it read
-figures/figure_numbers.txt                        39K  what the figure scripts printed: the numbers behind each figure
+figures/fig_threshold_real_mori_f3.pdf            28K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_real_mori_f3_clean.pdf      24K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_real_mori_f6.pdf            29K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_real_mori_f6_clean.pdf      24K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_sim_mandarina_7M_f6.pdf     30K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_sim_mandarina_7M_f6_clean.pdf    25K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_sim_mori_f3.pdf             42K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_sim_mori_f3_clean.pdf       33K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_sim_mori_f6.pdf             42K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/fig_threshold_sim_mori_f6_clean.pdf       33K  drawn by plot_threshold.py; its command is in figures/inputs.txt
+figures/captions.md                                3K  the captions, kept off the images
+figures/inputs.txt                                13K  every figure command, with the files it read
+figures/figure_numbers.txt                        54K  what the figure scripts printed: the numbers behind each figure
 
+supporting/W_truth.tsv                           201B  2 datasets       reads of each whole HiFi dataset with their primary alignment on the assembled W; written by 46_real_W_truth.sh
+                                                       from /scratch/y344n359/Bombyx_W_chromosome/Partition/<dataset>_W_truth/W_truth.tsv
 supporting/sex_calls.tsv                           3K  32 libraries     sexing of every library: depth ratio, read ratio, both calls
                                                        from /scratch/y344n359/Bombyx_W_kmer/Validation/sex_calls.tsv
 supporting/validated.tsv                           1K  30 libraries     the libraries whose two measures agreed
@@ -165,6 +174,6 @@ supporting/mori_panel.csv                        380B  17 libraries     the B. m
                                                        from /scratch/y344n359/Bombyx_W_kmer/Kmer/meta/mori_trait.csv
 supporting/mandarina_panel.csv                   295B  13 libraries     the B. mandarina panel as used, with called sex
                                                        from /scratch/y344n359/Bombyx_W_kmer/Kmer/meta/mandarina_trait.csv
-panel_summary.tsv                                  7K  78 lines         both panels summarised, with per-library detail; written by 16_panel_summary.sh
+panel_summary.tsv                                  7K  79 lines         both panels summarised, with per-library detail; written by 16_panel_summary.sh
                                                        from /scratch/y344n359/Bombyx_W_kmer/Deliverables/panel_summary.tsv
 supporting/indexcov/                                -  55 files         indexcov coverage plots across each panel

@@ -1,15 +1,20 @@
 #!/usr/bin/env python3
 """Threshold calibration figures for the female-specific k-mer read caller.
 
-Two modes, because the real libraries and the simulation are calibrated against
-different things and the figures must not pretend otherwise.
+Two modes, one layout. Both draw the reads retained, the marginal trade at
+each step, and recall and precision; they differ in what counts as a W read.
 
-  --kind real   the only yardstick is agreement with an assembled W, which is
-                incomplete. Panels show reads retained and the marginal trade:
-                off-W reads removed for each on-W read lost at each step.
+  --kind sim    every read's origin is known, so a W read is a read simulated
+                from the assembled W.
 
-  --kind sim    every read's origin is known, so recall and precision are
-                measured rather than inferred, and get a row of their own.
+  --kind real   nobody knows which real reads came from the W, so the reads
+                whose primary alignment is on the assembled W stand in for them
+                (Jamie, 7 Dec). Recall needs how many such reads the whole
+                dataset has, which the sweep cannot see, since it only aligns
+                reads already called: give it with --w-total, from
+                46_real_W_truth.sh. Until 7 Dec this row showed the share of
+                called reads on the W and the W-aligned reads kept relative to
+                the lowest rung, because no such total had been counted.
 
 Input is one sweep table per dataset. The schema is detected from the header:
 
@@ -19,18 +24,21 @@ Input is one sweep table per dataset. The schema is detected from the header:
 Usage:
   python3 plot_threshold.py --kind real \\
       --sweep p50T=sweep_p50T.tsv --sweep p50ma=sweep_p50ma.tsv \\
-      --mark p50T=50 --mark p50ma=30,50 --out fig_threshold_real
+      --w-total p50T=15000 --w-total p50ma=17000 \\
+      --mark p50T=70 --mark p50ma=50 --out fig_threshold_real
 
   python3 plot_threshold.py --kind sim \\
       --sweep "p50T pbsim3=sweep.tsv" ... --out fig_threshold_sim
 
 Colour gives the dataset, blue for p50T and orange for p50ma, in every panel and
 every figure, so a reader moving between figures never has to relearn it. The
-delivered thresholds are marked with --mark, once per dataset; without it 50 is
-marked, which is what the first version of the write-up showed. --clean draws
-the same figure with the curves alone, for use beside the marked one.
+thresholds to highlight are given with --mark, once per dataset; without it 50
+is marked, which is what the first version of the write-up showed. --clean
+draws the same figure with the curves alone, for use beside the marked one.
 
-Writes <out>.png and <out>.pdf. Captions live in captions.md, not on the image.
+Writes <out>.png and <out>.pdf. Captions live in captions.md, not on the image,
+and since 7 Dec there is no title on it either unless --title gives one: the
+figures go into the write-up, where the caption does that job.
 """
 
 import argparse
@@ -265,13 +273,13 @@ def style(ax, title=None, xlabel=None, ylabel=None):
 # Legend wording, in the terms the write-up uses (Jamie, 29 Oct). Changed on
 # 2 Nov from "called", "on the assembled W" / "truly from the W", "elsewhere",
 # "none left, exactly zero", "on-W reads kept, relative to 20" and "called
-# reads on the assembled W". Every read in the bottom real-read panel has
-# already been classified W, so its labels no longer say "called"; the caption
-# says it once for the whole panel.
+# reads on the assembled W". On 7 Dec the real-read bottom row became recall
+# and precision, against the reads aligned to the W, so it takes the same two
+# labels as the simulated one.
 LABELS = {
     "real": {"called": "Total classified W", "hit": "Aligned to W",
              "miss": "Aligned off W", "zero": "Zero reads",
-             "keep": "W aligned, relative to {first}", "agree": "Aligned to W"},
+             "recall": "Recall", "precision": "Precision"},
     "sim":  {"called": "Total classified W", "hit": "True W",
              "miss": "Not W", "zero": "Zero reads",
              "recall": "Recall", "precision": "Precision"},
@@ -392,31 +400,6 @@ def panel_accuracy(ax, thr, rec, prec, colour, title, marks, lab):
     style(ax, title, "minimum matching 31-mers", "per cent")
 
 
-def panel_agreement(ax, thr, called, hit, colour, title, marks, lab):
-    """The real-data counterpart of panel_accuracy.
-
-    Neither curve is recall or precision and neither is labelled as such. We do
-    not know which real reads came from the W, so there is no truth to measure
-    against: the only reference is an assembly known to be incomplete. What can
-    honestly be drawn is how far the called set agrees with that assembly, and
-    how much of the on-W set a threshold keeps relative to the bottom of the
-    ladder. Both are bounded by the assembly's incompleteness in a way the
-    simulated panel is not.
-    """
-    agree = [100 * h / c if c else 0.0 for c, h in zip(called, hit)]
-    base = hit[0] if hit and hit[0] else 1
-    keep = [100 * h / base for h in hit]
-    ax.plot(thr, keep, fmt("o"), color=colour, lw=1.8, ms=4,
-            label=lab["keep"].format(first=thr[0]))
-    ax.plot(thr, agree, fmt("s"), color=GREY, lw=1.6, ms=3.5,
-            label=lab["agree"])
-    ax.set_xscale("log")
-    ax.set_ylim(0, 102)
-    for m in marks:
-        ax.axvline(m, color=INK, lw=1.0, ls=(0, (4, 3)), alpha=0.7)
-    style(ax, title, "minimum matching 31-mers", "per cent")
-
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--kind", choices=["real", "sim"], required=True)
@@ -433,8 +416,13 @@ def main():
                          "lines, labels or highlighted bars. The hollow markers "
                          "for exact zeros stay, because without them a zero on "
                          "the log axis reads as a small count.")
-    ap.add_argument("--title", default="Choosing the k-mer threshold",
-                    help="the short title drawn on the figure")
+    ap.add_argument("--w-total", action="append", default=[], metavar="DATASET=N",
+                    help="--kind real only, once per dataset: how many reads of "
+                         "the whole dataset have their primary alignment on the "
+                         "assembled W (46_real_W_truth.sh). Recall is the "
+                         "W-aligned reads called over this.")
+    ap.add_argument("--title", default="",
+                    help="a short title for the figure; none by default")
     ap.add_argument("--panel", default="4.6x3.3", metavar="WxH",
                     help="inches per panel. The default suits a screen. For a "
                          "document use something smaller, e.g. 3.3x2.6: the "
@@ -470,6 +458,28 @@ def main():
                 sys.exit(f"{label}: the sweep has no rung at the marked threshold {m}; "
                          f"rerun it on a ladder that includes {m}")
 
+    w_total = {}
+    for spec in args.w_total:
+        ds, _, n = spec.partition("=")
+        if not n.strip().isdigit() or int(n) <= 0:
+            sys.exit(f"--w-total needs DATASET=N with N a positive count, got {spec!r}")
+        w_total[ds.strip()] = int(n)
+    if args.kind == "sim" and w_total:
+        sys.exit("--w-total is for real reads; simulated sweeps carry their own recall")
+    if args.kind == "real":
+        filled = []
+        for label, thr, called, hit, miss, rec, prec, k in data:
+            n = w_total.get(label.split()[0])
+            if n is None:
+                sys.exit(f"{label}: give --w-total {label.split()[0]}=N for its recall")
+            if max(hit) > n:
+                sys.exit(f"{label}: the sweep calls {max(hit):,} W-aligned reads, more "
+                         f"than the {n:,} given as the whole dataset's")
+            rec = [h / n for h in hit]
+            prec = [(h / c if c else 0.0) for c, h in zip(called, hit)]
+            filled.append((label, thr, called, hit, miss, rec, prec, k))
+        data = filled
+
     kinds = {d[-1] for d in data}
     if len(kinds) > 1:
         sys.exit("do not mix real and simulated tables in one figure: "
@@ -501,10 +511,7 @@ def main():
         ylab = "off-W removed per on-W lost" if args.kind == "real" \
             else "false positives removed per true W lost"
         panel_trade(axes[1][j], steps, colour, "", ylab if j == 0 else "", mk)
-        if args.kind == "sim":
-            panel_accuracy(axes[2][j], thr, rec, prec, colour, "", mk, lab)
-        else:
-            panel_agreement(axes[2][j], thr, called, hit, colour, "", mk, lab)
+        panel_accuracy(axes[2][j], thr, rec, prec, colour, "", mk, lab)
 
     for i in range(nrow):
         row_legend(grid[i][ncol], axes[i], 8)
@@ -512,10 +519,13 @@ def main():
     # Wrapped to the width of the panels. On a one-column figure an unwrapped
     # title runs past the panel and the saved image grows a blank margin.
     # A species name is never split across lines.
-    title = textwrap.fill(args.title.replace("B. ", "B.\u00a0"), width=max(30, int(pw * ncol * 11)))
-    fig.suptitle(title, fontsize=12.5, color=INK,
-                 x=0.012, ha="left", y=0.995)
-    fig.tight_layout(rect=(0, 0, 1, 0.97))
+    if args.title:
+        title = textwrap.fill(args.title.replace("B. ", "B.\u00a0"), width=max(30, int(pw * ncol * 11)))
+        fig.suptitle(title, fontsize=12.5, color=INK,
+                     x=0.012, ha="left", y=0.995)
+        fig.tight_layout(rect=(0, 0, 1, 0.97))
+    else:
+        fig.tight_layout()
 
     for ext in ("png", "pdf"):
         path = f"{args.out}.{ext}"
@@ -531,6 +541,11 @@ def main():
         for name, d_miss, d_hit, ratio in trade(thr, hit, miss):
             r = "inf" if ratio is None else f"{ratio:.2f}"
             print(f"  {name:>12}  {d_miss:>12,}  {d_hit:>8,}  {r:>8}")
+        n = w_total.get(label.split()[0])
+        print(f"  {'threshold':>12}  {'recall':>8}  {'precision':>9}"
+              + (f"   (recall against {n:,} reads aligned to the W)" if n else ""))
+        for t, q, p in zip(thr, rec, prec):
+            print(f"  {t:>12}  {100 * q:>7.1f}%  {100 * p:>8.1f}%")
 
 
 if __name__ == "__main__":

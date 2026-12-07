@@ -60,6 +60,15 @@
 # plot_placement.py) must be in Kmer/scripts, and PLOT_PY must name a python
 # with matplotlib.
 #
+# Changed on 7 Dec, at Jamie's request. The figures mark the thresholds the
+# write-up uses (SELECTED below: 70 for p50T and 50 for p50ma, 70 for the
+# mandarina set) instead of every delivered one; the threshold figures carry no
+# title, since they go into the write-up under its own caption; and the
+# real-read figures give recall and precision, taking the reads whose primary
+# alignment is on the assembled W as the W reads. How many such reads each
+# whole dataset has is counted by 46_real_W_truth.sh, which has to have run.
+# p50T is now also delivered at 70 with mori_f3, the call the write-up uses.
+#
 # The figures follow the design of the write-up (W_kmer_pipeline.docx): the
 # pipeline, threshold calibration on the real reads, the same on the simulated
 # reads, and recall and precision with u50 marked, drawn once per k-mer set,
@@ -103,6 +112,7 @@ TABLES=(
 # dataset | set | threshold
 CALLS=(
     "p50T|mori_f3|50"
+    "p50T|mori_f3|70"
     "p50ma|mori_f3|30"
     "p50ma|mori_f3|50"
     "p50T|mori_f6|50"
@@ -116,6 +126,19 @@ CALLS=(
 # 200 was added for mandarina_7M_f6 on 1 Dec: counting a missed W read and a
 # false call the same, both simulators have the fewest misclassified reads
 # there, and the README says so only after checking that they still do.
+# 70 was added for p50T with mori_f3 on 7 Dec: it is the call the write-up uses.
+#
+# dataset | set | threshold the write-up uses, and the one the threshold and
+# accuracy figures mark. mori_f6 is marked at the same threshold as mori_f3 on
+# each dataset, so the two sets can be compared at the points the write-up
+# uses, although mori_f6 is not delivered at 70 on p50T.
+SELECTED=(
+    "p50T|mori_f3|70"
+    "p50ma|mori_f3|50"
+    "p50T|mori_f6|70"
+    "p50ma|mori_f6|50"
+    "p50ma|mandarina_7M_f6|70"
+)
 SETS=(mori_f3 mori_f6 mandarina_7M_f6)
 A_T=p50T_ASM2736675v1; A_M=p50ma_ASM3026992v2
 
@@ -330,6 +353,30 @@ for t in "${TABLES[@]}"; do
     V[knee:${ds}_${set}]=$(real_knee "${ds}" "${set}")
     need "last paying rung ${ds} ${set}" "${V[knee:${ds}_${set}]}"
 done
+# How many reads of each whole dataset have their primary alignment on the
+# assembled W, from 46_real_W_truth.sh: the W reads the real-read recall is
+# measured against.
+for ds in p50T p50ma; do
+    tf="${PART}/${ds}_W_truth/W_truth.tsv"
+    read -r "V[wtruth:${ds}]" "V[wtruth_reads:${ds}]" <<<"$(awk -F'\t' -v d="${ds}" '
+        NR == 1 { for (i = 1; i <= NF; i++) h[$i] = i; next }
+        $h["dataset"] == d && $h["on_W"] + $h["elsewhere"] + $h["unmapped"] == $h["reads"] { print $h["on_W"], $h["reads"] }' "${tf}" 2>/dev/null)"
+    need "reads aligned to the W in all of ${ds} (${tf}, from 46_real_W_truth.sh)" "${V[wtruth:${ds}]:-}"
+done
+sel_of() {   # dataset set -> the selected threshold
+    local c d st thr
+    for c in "${SELECTED[@]}"; do IFS='|' read -r d st thr <<<"${c}"; [[ "${d}" == "$1" && "${st}" == "$2" ]] && { echo "${thr}"; return; }; done
+}
+for t in "${TABLES[@]}"; do
+    IFS='|' read -r ds set _ <<<"${t}"
+    [[ -n "$(sel_of "${ds}" "${set}")" ]] || die "no selected threshold for ${ds} ${set} in SELECTED"
+done
+# The write-up's reads are mori_f3's at the selected thresholds, so those calls
+# must be among the delivered ones.
+for ds in p50T p50ma; do
+    printf '%s\n' "${CALLS[@]}" | grep -qx "${ds}|mori_f3|$(sel_of "${ds}" mori_f3)" \
+        || die "the selected mori_f3 call on ${ds}, at $(sel_of "${ds}" mori_f3), is not in CALLS"
+done
 
 for sp in mori mandarina; do
     V[nlib:${sp}]=$(awk -F'\t' -v s="${sp}" 'NR > 1 && $1 == s' "${VAL}/sex_calls.tsv" | wc -l)
@@ -461,6 +508,16 @@ claim "on the real p50ma reads the step 40 to 50 still pays (ratio at least 1) a
     "$(v step:p50ma_mori_f3:40:50) >= 1 && $(v step:p50ma_mori_f3:50:60) < 1 && $(v step:p50ma_mori_f6:40:50) >= 1 && $(v step:p50ma_mori_f6:50:60) < 1"
 claim "on the real p50T reads the mori_f3 steps pay up to the rung where PBSIM3 puts the best F1" \
     "$(v knee:p50T_mori_f3) == $(v bestt:pbsim3:p50T_mori_f3)"
+claim "PBSIM3 puts the best F1 and the fewest misclassified reads for mori_f3 on p50T at 70, and the real-read steps pay up to 70" \
+    "$(v bestt:pbsim3:p50T_mori_f3) == 70 && $(v fewest:pbsim3:p50T_mori_f3) == 70 && $(v knee:p50T_mori_f3) == 70"
+claim "PBSIM3 puts the best F1 and the fewest misclassified reads for mori_f3 on p50ma at 50" \
+    "$(v bestt:pbsim3:p50ma_mori_f3) == 50 && $(v fewest:pbsim3:p50ma_mori_f3) == 50"
+claim "badread puts its best F1 for mori_f3 on p50T below 70" \
+    "$(v bestt:badread:p50T_mori_f3) < 70"
+claim "from 50 to 70 on p50T, mori_f3 loses recall and gains precision under PBSIM3" \
+    "$(v recall:pbsim3:p50T_mori_f3_k70) < $(v recall:pbsim3:p50T_mori_f3_k50) && $(v precision:pbsim3:p50T_mori_f3_k70) > $(v precision:pbsim3:p50T_mori_f3_k50)"
+claim "the selected thresholds are 70 for p50T and 50 for p50ma with mori_f3, and 70 for the mandarina set, as the README says" \
+    "$(sel_of p50T mori_f3) == 70 && $(sel_of p50ma mori_f3) == 50 && $(sel_of p50T mori_f6) == 70 && $(sel_of p50ma mori_f6) == 50 && $(sel_of p50ma mandarina_7M_f6) == 70"
 claim "on the real p50ma reads the mandarina steps keep paying past 200" \
     "$(v knee:p50ma_mandarina_7M_f6) > 200"
 claim "both simulators have the fewest misclassified reads for the mandarina set on p50ma at 200" \
@@ -520,10 +577,12 @@ for set in "${SETS[@]}"; do
     dsl=(); for t in "${TABLES[@]}"; do IFS='|' read -r ds st _ <<<"${t}"; [[ "${st}" == "${set}" ]] && dsl+=("${ds}"); done
     marks=(); thrwords=(); realargs=(); simargs=(); accargs=()
     for ds in "${dsl[@]}"; do
+        # The pipeline figure lists every threshold a call is delivered at; the
+        # other figures mark only the one the write-up uses.
         th=(); for c in "${CALLS[@]}"; do IFS='|' read -r d st thr <<<"${c}"; [[ "${d}" == "${ds}" && "${st}" == "${set}" ]] && th+=("${thr}"); done
-        marks+=(--mark "${ds}=$(IFS=,; echo "${th[*]}")")
+        marks+=(--mark "${ds}=$(sel_of "${ds}" "${set}")")
         thrwords+=(--thresholds "${ds}: $(and_list "${th[@]}")")
-        realargs+=(--sweep "${ds}=$(real_dir "${ds}" "${set}")/sweep.tsv")
+        realargs+=(--sweep "${ds}=$(real_dir "${ds}" "${set}")/sweep.tsv" --w-total "${ds}=$(v wtruth:${ds})")
         for sm in badread pbsim3; do simargs+=(--sweep "${ds} ${sm}=$(sim_dir "${ds}" "${sm}" "${set}")/sweep.tsv"); done
         accargs+=(--sweep "${ds}=$(sim_dir "${ds}" pbsim3 "${set}")/sweep.tsv"
               --u50 "${ds}=${U50_IDS[${ds}:pbsim3]}" --truth "${ds}=${TRUTH[${ds}:pbsim3]}")
@@ -533,18 +592,20 @@ for set in "${SETS[@]}"; do
         --depth "$(v dlo:${sp}) to $(v dhi:${sp})" \
         --female-ratio "$(v rlo:${sp}:F) to $(v rhi:${sp}:F)" --male-ratio "$(v rlo:${sp}:M) to $(v rhi:${sp}:M)" \
         --rule "$(v rule:${set})" --size "$(v size:${set})" "${thrwords[@]}"
+    # No title on the threshold figures since 7 Dec: they go into the write-up
+    # under its own caption. The accuracy figure keeps its short title.
     draw plot_threshold.py --kind real "${realargs[@]}" "${marks[@]}" --panel 3.3x2.6 \
-        --title "Choosing the threshold on real reads: $(set_words "${set}")" --out "${FIG}/fig_threshold_real_${set}"
+        --out "${FIG}/fig_threshold_real_${set}"
     draw plot_threshold.py --kind sim "${simargs[@]}" "${marks[@]}" --panel 3.3x2.6 \
-        --title "Choosing the threshold on simulated reads: $(set_words "${set}")" --out "${FIG}/fig_threshold_sim_${set}"
+        --out "${FIG}/fig_threshold_sim_${set}"
     draw plot_accuracy.py "${accargs[@]}" "${marks[@]}" \
         --title "Recall and precision on simulated reads: $(set_words "${set}")" --out "${FIG}/fig_accuracy_${set}"
     # The same three without point markers or threshold marks, beside the
     # marked versions rather than instead of them.
     draw plot_threshold.py --kind real "${realargs[@]}" --clean --panel 3.3x2.6 \
-        --title "Choosing the threshold on real reads: $(set_words "${set}")" --out "${FIG}/fig_threshold_real_${set}_clean"
+        --out "${FIG}/fig_threshold_real_${set}_clean"
     draw plot_threshold.py --kind sim "${simargs[@]}" --clean --panel 3.3x2.6 \
-        --title "Choosing the threshold on simulated reads: $(set_words "${set}")" --out "${FIG}/fig_threshold_sim_${set}_clean"
+        --out "${FIG}/fig_threshold_sim_${set}_clean"
     draw plot_accuracy.py "${accargs[@]}" --clean \
         --title "Recall and precision on simulated reads: $(set_words "${set}")" --out "${FIG}/fig_accuracy_${set}_clean"
     FIGS+=("fig_pipeline_${set}" "fig_threshold_real_${set}" "fig_threshold_sim_${set}" "fig_accuracy_${set}"
@@ -566,12 +627,13 @@ cat > "${FIG}/captions.md" <<EOF
 
 Blue is p50T and orange is p50ma throughout. Each of the first four figures is
 drawn once per k-mer set, and its file name ends in the set: mori_f3, mori_f6 or
-mandarina_7M_f6. Dashed vertical lines mark the thresholds that set was
-delivered at.
+mandarina_7M_f6. Dashed vertical lines mark the threshold the write-up uses:
+$(sel_of p50T mori_f3) for p50T and $(sel_of p50ma mori_f3) for p50ma with the *B. mori* sets, and $(sel_of p50ma mandarina_7M_f6) for the *B. mandarina* set.
+Calls are also delivered at other thresholds; README.md lists them.
 
 fig_threshold_real, fig_threshold_sim and fig_accuracy each come a second time
 with _clean at the end of the name: the same curves without point markers and
-without the delivered thresholds marked, so no bar is singled out either. The
+without the selected threshold marked, so no bar is singled out either. The
 hollow markers for exact zeros stay, because without them a zero on a log axis
 reads as a small count, and so do the u50 lines.
 
@@ -582,21 +644,23 @@ In a ZW system, sequence present in females and absent from males is W-linked,
 so the female-specific set is the W set by construction.
 
 **fig_threshold_real.** Threshold calibration on the real HiFi reads, one
-column per dataset. Top, reads retained as the threshold rises, split by where
-they aligned. Middle, off-W reads removed for every on-W read lost at each step,
-with break-even marked; the coloured bars are the steps that end on a delivered
-threshold. Bottom, agreement with the assembled W, and how much of the on-W set
-each threshold keeps relative to the lowest rung. Neither bottom curve is recall
-or precision: on real reads there is no truth to measure against, only an
-assembly known to be incomplete.
+column per dataset. Top, reads classified W as the threshold rises, split by
+where their primary alignment is. Middle, reads aligned off the W removed for
+every W-aligned read lost at each step, with break-even marked; the coloured bar
+is the step that ends on the selected threshold. Bottom, recall and precision,
+with the reads whose primary alignment is on the assembled W taken as the W
+reads: recall is the W-aligned reads classified W over all $(fmt_int "$(v wtruth:p50T)") such reads in
+p50T or $(fmt_int "$(v wtruth:p50ma)") in p50ma, and precision the share of reads classified W that align
+to the W. W reads from parts of the W the assembly lacks align elsewhere, so
+both are measured against an incomplete assembly.
 
 **fig_threshold_sim.** The same set applied to simulated HiFi reads, where the
 origin of every read is known, for each dataset under both simulators. Top,
 reads called as the threshold rises, split into those truly from the W and those
 from elsewhere; hollow markers are exact zeros, which a log axis cannot
 otherwise show. Middle, false positives removed for every true W read lost; the
-infinity bars are steps that cost no W read at all. Bottom, recall and
-precision.
+infinity bars are steps that cost no W read at all, and the coloured bar is the
+step that ends on the selected threshold. Bottom, recall and precision.
 
 **fig_accuracy.** Recall, in the dataset's colour, and precision, in grey,
 against known read origin on the PBSIM3 reads, with the u50 criterion on the
@@ -687,6 +751,12 @@ printf '%-46s %6s  %s\n' "figures/captions.md" "$(hsize "${FIG}/captions.md")" "
 printf '%-46s %6s  %s\n' "figures/inputs.txt" "$(hsize "${FIG}/inputs.txt")" "every figure command, with the files it read" >> "${MAN}.part"
 printf '%-46s %6s  %s\n' "figures/figure_numbers.txt" "$(hsize "${FIG}/figure_numbers.txt")" "what the figure scripts printed: the numbers behind each figure" >> "${MAN}.part"
 echo >> "${MAN}.part"
+{ head -1 "${PART}/p50T_W_truth/W_truth.tsv"
+  for ds in p50T p50ma; do tail -n +2 "${PART}/${ds}_W_truth/W_truth.tsv"; done; } > "${DEL}/supporting/W_truth.tsv"
+(( $(wc -l < "${DEL}/supporting/W_truth.tsv") == 3 )) || die "supporting/W_truth.tsv should hold a header and two datasets"
+printf '%-46s %6s  %-16s %s\n' "supporting/W_truth.tsv" "$(hsize "${DEL}/supporting/W_truth.tsv")" "2 datasets" \
+    "reads of each whole HiFi dataset with their primary alignment on the assembled W; written by 46_real_W_truth.sh" >> "${MAN}.part"
+printf '%-46s         from %s\n' "" "${PART}/<dataset>_W_truth/W_truth.tsv" >> "${MAN}.part"
 place "${DEL}/supporting/sex_calls.tsv"       "${VAL}/sex_calls.tsv"         "sexing of every library: depth ratio, read ratio, both calls" "libraries"
 place "${DEL}/supporting/validated.tsv"       "${VAL}/validated.tsv"         "the libraries whose two measures agreed" "libraries"
 place "${DEL}/supporting/mori_panel.csv"      "${META}/mori_trait.csv"       "the B. mori panel as used, with called sex" "libraries"
@@ -831,7 +901,12 @@ a false call.
 The real reads carry no such record. The last column is the share of called
 reads whose primary alignment lands on the assembled W, which is agreement with
 an incomplete assembly rather than accuracy: a real W read from a part of the W
-that was never assembled lands somewhere else.
+that was never assembled lands somewhere else. Taking those W-aligned reads as
+the W reads anyway, the real reads can be scored the way the simulated ones
+are, and \`results/threshold_table.md\` in the repository does so: of all the
+reads, $(fmt_int "$(v wtruth:p50T)") of $(fmt_int "$(v wtruth_reads:p50T)") in p50T and $(fmt_int "$(v wtruth:p50ma)") of $(fmt_int "$(v wtruth_reads:p50ma)") in p50ma have their
+primary alignment on the assembled W (\`supporting/W_truth.tsv\`), counted with
+the same alignment the calls were checked against.
 
 ## What the results show
 
@@ -860,31 +935,35 @@ possibility is that the six wild females and the p50ma W come from different
 A read is called W-linked when at least the threshold number of its 31-mers are
 in the set. There is no fraction and no length term, so the rule does not
 depend on read length. Raising the threshold trades recall for precision, and
-the two simulators do not put the best balance in the same place, so the p50ma
-calls are delivered at more than one threshold and the table shows what each
-one costs.
+every threshold tested is scored, on both simulators and on the real reads, in
+\`results/threshold_table.md\` in the repository.
 
-50 is used for every set. It was chosen for the mori sets on the real reads,
-before the simulations existed, by asking how many reads off the assembled W each
-step up the ladder removes for every read on the W that it loses. A step is
-worth taking while that ratio is above 1. On the first ladder, of 20, 50, 100
-and up, the step from 50 to 100 gave $(v trade:p50ma) on p50ma and $(v trade:p50T) on p50T.
+The write-up uses mori_f3 at $(sel_of p50T mori_f3) on p50T and at $(sel_of p50ma mori_f3) on p50ma, and those are the
+thresholds the figures mark. On p50T, PBSIM3 puts both its best F1 and its
+fewest misclassified reads (W reads missed plus false calls) at $(v bestt:pbsim3:p50T_mori_f3), and on the
+real reads every step up to $(v knee:p50T_mori_f3) removes more reads off the assembled W than on
+it; badread puts its best F1 lower, at $(v bestt:badread:p50T_mori_f3). From 50 to 70 the p50T calls
+go from $(p1 "$(v recall:pbsim3:p50T_mori_f3_k50)")% recall at $(p1 "$(v precision:pbsim3:p50T_mori_f3_k50)")% precision to $(p1 "$(v recall:pbsim3:p50T_mori_f3_k70)")% at $(p1 "$(v precision:pbsim3:p50T_mori_f3_k70)")% (PBSIM3). On
+p50ma, PBSIM3 puts both at $(v bestt:pbsim3:p50ma_mori_f3) and badread its best F1 at $(v bestt:badread:p50ma_mori_f3), and the real reads side
+with PBSIM3: from 40 to 50 each on-W read lost still removes
+$(v step:p50ma_mori_f3:40:50) off-W reads, and from 50 to 60 only $(v step:p50ma_mori_f3:50:60).
 
-The real-read sweeps now share the simulated rungs, and they put 50 exactly
-where the trade turns on p50ma: from 40 to 50 each on-W read lost still removes
-$(v step:p50ma_mori_f3:40:50) off-W reads for mori_f3 and $(v step:p50ma_mori_f6:40:50) for mori_f6, and from 50 to 60 only
-$(v step:p50ma_mori_f3:50:60) and $(v step:p50ma_mori_f6:50:60). On p50T the steps keep paying up to $(v knee:p50T_mori_f3) for mori_f3
-and $(v knee:p50T_mori_f6) for mori_f6, so by this measure alone p50T would take a higher
-threshold, and PBSIM3 agrees: its best F1 on p50T is $(f3d "$(v bestf:pbsim3:p50T_mori_f3)") at $(v bestt:pbsim3:p50T_mori_f3), against
-$(f3d "$(v F1:pbsim3:p50T_mori_f3_k50)") at 50. The difference at 50 is small, and 50 is kept for both datasets.
+The other thresholds are delivered for comparison. 50 on p50T was the first
+choice, made on the real reads before the simulations existed: on the first
+ladder, of 20, 50, 100 and up, the step from 50 to 100 still removed $(v trade:p50T) reads
+off the W for every read on it lost on p50T, against $(v trade:p50ma) on p50ma. 30 is
+delivered on p50ma because badread puts the best F1 for both mori sets there,
+while PBSIM3 puts it at $(v bestt:pbsim3:p50ma_mori_f3) for mori_f3 and $(v bestt:pbsim3:p50ma_mori_f6) for mori_f6. At 30 the mori_f3 calls
+recover $(p1 "$(v recall:pbsim3:p50ma_mori_f3_k30)")% of the simulated W reads at $(p1 "$(v precision:pbsim3:p50ma_mori_f3_k30)")% precision, against $(p1 "$(v recall:pbsim3:p50ma_mori_f3_k50)")% at
+$(p1 "$(v precision:pbsim3:p50ma_mori_f3_k50)")% at 50 (PBSIM3). mori_f6 is delivered at 50 on p50T and at 30 and 50 on
+p50ma; its figures mark $(sel_of p50T mori_f6) and $(sel_of p50ma mori_f6) like mori_f3's, so the two sets can be compared
+at the thresholds the write-up uses. On the real reads the mori_f6 steps pay up
+to $(v knee:p50T_mori_f6) on p50T, and from 40 to 50 on p50ma they still remove $(v step:p50ma_mori_f6:40:50) off-W reads per on-W
+read lost, from 50 to 60 only $(v step:p50ma_mori_f6:50:60).
 
-30 is added for the mori sets on p50ma because badread puts their best F1
-there, while PBSIM3 puts it at $(v bestt:pbsim3:p50ma_mori_f3) for mori_f3 and $(v bestt:pbsim3:p50ma_mori_f6) for mori_f6. At 30 the
-mori_f3 calls recover $(p1 "$(v recall:pbsim3:p50ma_mori_f3_k30)")% of the simulated W reads at $(p1 "$(v precision:pbsim3:p50ma_mori_f3_k30)")% precision,
-against $(p1 "$(v recall:pbsim3:p50ma_mori_f3_k50)")% at $(p1 "$(v precision:pbsim3:p50ma_mori_f3_k50)")% at 50 (PBSIM3).
-
-For the mandarina set, 70 is where F1 peaks under both simulators. 30 and 50 are
-delivered beside it to show the trade: from 70 down to 30, recall rises from
+For the mandarina set, 70 is where F1 peaks under both simulators, and it is
+the threshold its figures mark. 30 and 50 are delivered beside it to show the
+trade: from 70 down to 30, recall rises from
 $(p1 "$(v recall:pbsim3:p50ma_mandarina_7M_f6_k70)")% to $(p1 "$(v recall:pbsim3:p50ma_mandarina_7M_f6_k30)")% while precision falls from $(p1 "$(v precision:pbsim3:p50ma_mandarina_7M_f6_k70)")% to $(p1 "$(v precision:pbsim3:p50ma_mandarina_7M_f6_k30)")% (PBSIM3).
 200 is delivered as well, because counting a missed W read and a false call the
 same, both simulators have the fewest misclassified reads there: from 70 up to
